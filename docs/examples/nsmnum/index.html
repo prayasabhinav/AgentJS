@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSMnum with untrained choosers · AgentJS</title>
+<meta name="description" content="Two agent types each get their own small model, and because neither has been trained its answers are close to chance.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="importmap">
+{
+  "imports": {
+    "agentjs-core": "../../lib/agentjs.es.js",
+    "@tensorflow/tfjs": "https://cdnjs.cloudflare.com/ajax/libs/tensorflow/4.22.0/tf.fesm.min.js"
+  }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+</head>
+<body>
+<header class="site-head">
+  <a class="name" href="../../">AgentJS <span>agent-based modelling in the browser</span></a>
+  <nav aria-label="Site">
+    <a href="../../#examples">Examples</a>
+    <a href="../../guide/">Guide</a>
+    <a href="../../api/">API</a>
+    <a href="https://github.com/prayasabhinav/AgentJS">GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="prose">
+    <h1>NSMnum with untrained choosers</h1>
+    <p class="lede">Two agent types each get their own small model, and because neither has been trained its answers are close to chance.</p>
+  </div>
+
+  <figure class="plate">
+    <div class="stage" id="stage"></div>
+    <figcaption>
+      <span class="readout" id="readout" role="status" aria-live="off">starting</span>
+      <span class="controls">
+        <label class="mono" for="threshold">Threshold <input id="threshold" type="range" min="0" max="0.5" step="0.01" value="0"> <output id="threshold-value" for="threshold"></output></label>
+        <button type="button" id="run">Pause</button>
+        <button type="button" id="reset">Reset</button>
+      </span>
+    </figcaption>
+  </figure>
+  <p class="legend small"><span class="key"><span class="swatch a round"></span>Reader (circle)</span><span class="key"><span class="swatch b"></span>Walker (square)</span><span class="key"><span class="swatch ink hollow"></span>waiting, the row’s none action (outline)</span></p>
+  <div class="bars" id="bars" aria-label="Share of answers by place"></div>
+  <div class="prose">
+    <p>An NSMnum (Narrow Small Model, numerating) is a model that answers only with a number: the place of an action in a list, or none. Here a Reader has a list of two actions (right, left) and a Walker has four (up, down, right, left). Each type has its own row in an <code>NSMnumTable</code>, with its own model, its own list, and the action it takes on none, which is to wait still. A waiting agent is drawn as an outline.</p>
+    <p><strong>These models are untrained.</strong> A <code>TensorFlowChooser</code> made with <code>TensorFlowChooser.create</code> starts with random weights, so what it answers depends on those weights and not on anything it was shown. Typically the answers hardly change from one agent to the next, so most of a type walks in one direction. Press Reset to draw new random weights and see a different habit.</p>
+    <p>None comes from two places. The model has one output for none, and an answer from it counts. And an answer whose highest output is below the threshold counts as none too: raise the threshold and the agents stop, because an untrained model is never sure. None never makes an agent take a guess. It makes the agent run the row’s <code>none</code> action.</p>
+    <p>A real NSMnum is trained on the keys of the person it works for, never on its own answers. The README explains how to <a href="https://github.com/prayasabhinav/AgentJS#nsmnum-each-agent-type-run-by-its-own-small-model">key situations and train a chooser</a> (see &ldquo;Train an NSMnum on your keys and nothing else&rdquo;). The method is called <a href="https://github.com/koherarchitecture/ungli">ungli</a>, and its parts are listed on the <a href="https://syntax.prayasabhinav.net/nsmnum/">NSMnum page of SYNTAX</a>.</p>
+    <h2>Classes used</h2>
+    <p class="classes"><code>NSMnumTable</code>, <code>TensorFlowChooser</code> (<code>create</code>), <code>MLAgent</code>. TensorFlow.js 4.22.0 is loaded from cdnjs on this page only.</p>
+  </div>
+
+  <div class="source-head">
+    <h2>Source</h2>
+    <p class="small">This is <a href="example.js">example.js</a>, the file this page runs.</p>
+  </div>
+  <pre class="source" tabindex="0"><code id="source">Loading the source…</code></pre>
+</main>
+<footer class="site-foot">
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+</footer>
+<script type="module" src="example.js"></script>
+<script type="module" src="../../assets/source.js"></script>
+</body>
+</html>

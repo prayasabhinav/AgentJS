@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opinions along connections · AgentJS</title>
+<meta name="description" content="Forty points on a ring pull their opinions towards those of the points they are connected to, unless those opinions are too far from their own.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="importmap">
+{
+  "imports": {
+    "agentjs-core": "../../lib/agentjs.es.js",
+    "@tensorflow/tfjs": "../../lib/no-tfjs.js"
+  }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+</head>
+<body>
+<header class="site-head">
+  <a class="name" href="../../">AgentJS <span>agent-based modelling in the browser</span></a>
+  <nav aria-label="Site">
+    <a href="../../#examples">Examples</a>
+    <a href="../../guide/">Guide</a>
+    <a href="../../api/">API</a>
+    <a href="https://github.com/prayasabhinav/AgentJS">GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="prose">
+    <h1>Opinions along connections</h1>
+    <p class="lede">Forty points on a ring pull their opinions towards those of the points they are connected to, unless those opinions are too far from their own.</p>
+  </div>
+
+  <figure class="plate">
+    <div class="stage" id="stage"></div>
+    <figcaption>
+      <span class="readout" id="readout" role="status" aria-live="off">starting</span>
+      <span class="controls">
+        <label class="mono" for="tolerance">Tolerance <input id="tolerance" type="range" min="0.05" max="0.8" step="0.05" value="0.3"> <output id="tolerance-value" for="tolerance"></output></label>
+        <label class="mono" for="shortcuts">Shortcuts <input id="shortcuts" type="range" min="0" max="1" step="0.05" value="0.1"> <output id="shortcuts-value" for="shortcuts"></output></label>
+        <button type="button" id="run">Pause</button>
+        <button type="button" id="reset">Reset</button>
+      </span>
+    </figcaption>
+  </figure>
+  <p class="legend small"><span class="key"><span class="swatch a"></span>opinion at one end of the scale</span><span class="key"><span class="swatch b"></span>opinion at the other end</span></p>
+
+  <div class="prose">
+    <p>A <code>NetworkManager</code> holds the connections: who is linked to whom, with a weight and a type. At the start each point is connected to the two points either side of it on the ring, and some connections are rewired to a point anywhere on the ring. The share rewired is the <em>shortcuts</em> setting, which applies when you press Reset.</p>
+    <p>Each step a point reads the opinions of the points it is connected to and moves halfway towards the average of those within the tolerance of its own. Opinions that are far apart do not pull on each other, so with a low tolerance the ring settles into several groups; with a high one, into a single group.</p>
+    <p>The readout counts the groups of opinion and asks the network for its size and its connected parts (<code>getNetworkAnalysis</code>). Colour is the opinion itself, one end of the scale to the other.</p>
+    <h2>Classes used</h2>
+    <p class="classes"><code>NetworkManager</code> (<code>addConnection</code>, <code>getConnections</code>, <code>getNetworkAnalysis</code>), <code>ConnectionType</code>, <code>BaseAgent</code>, <code>RandomScheduler</code>.</p>
+  </div>
+
+  <div class="source-head">
+    <h2>Source</h2>
+    <p class="small">This is <a href="example.js">example.js</a>, the file this page runs.</p>
+  </div>
+  <pre class="source" tabindex="0"><code id="source">Loading the source…</code></pre>
+</main>
+<footer class="site-foot">
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+</footer>
+<script type="module" src="example.js"></script>
+<script type="module" src="../../assets/source.js"></script>
+</body>
+</html>

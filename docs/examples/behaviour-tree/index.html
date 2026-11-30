@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Points with a behaviour tree · AgentJS</title>
+<meta name="description" content="Ninety points each run their own behaviour tree: rest when tired, go to the marker when it is near, otherwise wander.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="importmap">
+{
+  "imports": {
+    "agentjs-core": "../../lib/agentjs.es.js",
+    "@tensorflow/tfjs": "../../lib/no-tfjs.js"
+  }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+</head>
+<body>
+<header class="site-head">
+  <a class="name" href="../../">AgentJS <span>agent-based modelling in the browser</span></a>
+  <nav aria-label="Site">
+    <a href="../../#examples">Examples</a>
+    <a href="../../guide/">Guide</a>
+    <a href="../../api/">API</a>
+    <a href="https://github.com/prayasabhinav/AgentJS">GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="prose">
+    <h1>Points with a behaviour tree</h1>
+    <p class="lede">Ninety points each run their own behaviour tree: rest when tired, go to the marker when it is near, otherwise wander.</p>
+  </div>
+
+  <figure class="plate">
+    <div class="stage" id="stage"></div>
+    <figcaption>
+      <span class="readout" id="readout" role="status" aria-live="off">starting</span>
+      <span class="controls">
+
+        <button type="button" id="run">Pause</button>
+        <button type="button" id="reset">Reset</button>
+      </span>
+    </figcaption>
+  </figure>
+  <p class="legend small"><span class="key"><span class="swatch hollow round"></span>resting (ring)</span><span class="key"><span class="swatch ink"></span>approaching the marker (square)</span><span class="key"><span class="swatch ink round"></span>wandering (dot)</span><span class="key">colour: energy, from low to high</span></p>
+
+  <div class="prose">
+    <p>Every point owns a <code>BehaviorTree</code> whose root is a <code>SelectorNode</code>, which tries its branches from left to right until one succeeds. The first branch is a <code>SequenceNode</code> that checks a <code>ConditionNode</code> (is the energy low?) and then runs an <code>ActionNode</code> that rests. That action returns <code>RUNNING</code> until the point has recovered, so the point stays in the branch.</p>
+    <p>The second branch moves towards the marker if it is within reach, spending energy as it goes; the third is the fallback and wanders. Click the canvas to move the marker.</p>
+    <p>Colour is the point’s energy, from low to high. The shape says which branch ran last: a ring is resting, a square is approaching, a dot is wandering.</p>
+    <h2>Classes used</h2>
+    <p class="classes"><code>BehaviorTree</code>, <code>SelectorNode</code>, <code>SequenceNode</code>, <code>ConditionNode</code>, <code>ActionNode</code>, <code>NodeStatus</code>, <code>MovingAgent</code> (<code>moveToward</code>, <code>wander</code>, <code>stop</code>), <code>ContinuousSpace</code>, <code>RandomScheduler</code>.</p>
+  </div>
+
+  <div class="source-head">
+    <h2>Source</h2>
+    <p class="small">This is <a href="example.js">example.js</a>, the file this page runs.</p>
+  </div>
+  <pre class="source" tabindex="0"><code id="source">Loading the source…</code></pre>
+</main>
+<footer class="site-foot">
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+</footer>
+<script type="module" src="example.js"></script>
+<script type="module" src="../../assets/source.js"></script>
+</body>
+</html>

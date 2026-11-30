@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # AgentJS GitHub Deployment Script
 # Usage: ./deploy-to-github.sh [repository-url] [commit-message]
@@ -18,7 +18,7 @@ echo "======================================"
 if [ -z "$1" ]; then
     echo -e "${RED}Error: Repository URL not provided${NC}"
     echo "Usage: ./deploy-to-github.sh <repository-url> [commit-message]"
-    echo "Example: ./deploy-to-github.sh https://github.com/username/agentjs-core.git \"Initial commit\""
+    echo "Example: ./deploy-to-github.sh https://github.com/prayasabhinav/AgentJS.git \"Initial commit\""
     exit 1
 fi
 
@@ -44,9 +44,9 @@ else
 fi
 echo -e "${GREEN}✓ Remote origin set to: $REPO_URL${NC}"
 
-# Clean build directory for fresh deployment
+# Clean the build directory for a fresh build (not npm run clean, which also deletes docs/api, the committed API pages)
 echo -e "${YELLOW}Cleaning build artifacts...${NC}"
-npm run clean 2>/dev/null || true
+rm -rf dist
 
 # Build the project
 echo -e "${YELLOW}Building project...${NC}"
@@ -96,5 +96,5 @@ echo -e "${YELLOW}Next steps:${NC}"
 echo "1. Visit your GitHub repository"
 echo "2. Add a description and topics"
 echo "3. Create releases for version management"
-echo "4. Set up GitHub Actions for CI/CD (optional)"
-echo "5. Configure GitHub Pages for documentation (optional)"
+echo "4. Publishing to npm runs from a pushed v* tag (see .github/workflows/publish.yml)"
+echo "5. The site in docs/ is served by GitHub Pages once Pages is set to deploy from the main branch and the /docs folder"

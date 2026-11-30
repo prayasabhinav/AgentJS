@@ -59,6 +59,14 @@
     "name": "Prayas Abhinav",
     "email": "me@prayas.in"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prayasabhinav/AgentJS.git"
+  },
+  "homepage": "https://prayasabhinav.github.io/AgentJS/",
+  "bugs": {
+    "url": "https://github.com/prayasabhinav/AgentJS/issues"
+  },
   "license": "MIT",
   "engines": {
     "node": ">=18.0.0"

@@ -1,329 +1,111 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-GB">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AgentJS Core - Agent-Based Modeling Framework</title>
-    <!-- Updated with corrected demo links -->
-    <meta name="description" content="TypeScript-first agent-based modeling framework with p5.js visualization and ML integration">
-    <link rel="canonical" href="https://anti-games-project.github.io/AgentJS/">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-        
-        .header {
-            text-align: center;
-            padding: 4rem 0;
-            color: white;
-        }
-        
-        .header h1 {
-            font-size: 3.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-        
-        .header .subtitle {
-            font-size: 1.3rem;
-            opacity: 0.9;
-            margin-bottom: 2rem;
-        }
-        
-        .actions {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 12px 24px;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            text-align: center;
-        }
-        
-        .btn-primary {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.3);
-        }
-        
-        .btn-primary:hover {
-            background: rgba(255,255,255,0.3);
-            transform: translateY(-2px);
-        }
-        
-        .btn-secondary {
-            background: rgba(0,0,0,0.1);
-            color: white;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-        
-        .btn-secondary:hover {
-            background: rgba(0,0,0,0.2);
-            transform: translateY(-2px);
-        }
-        
-        .main-content {
-            background: white;
-            margin-top: -2rem;
-            border-radius: 16px 16px 0 0;
-            box-shadow: 0 -8px 32px rgba(0,0,0,0.1);
-            min-height: 60vh;
-        }
-        
-        .content-section {
-            padding: 3rem 0;
-        }
-        
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
-        }
-        
-        .feature-card {
-            background: #f8f9fa;
-            padding: 2rem;
-            border-radius: 12px;
-            border-left: 4px solid #667eea;
-        }
-        
-        .feature-card h3 {
-            color: #333;
-            margin-bottom: 1rem;
-            font-size: 1.2rem;
-        }
-        
-        .feature-card p {
-            color: #666;
-            font-size: 0.95rem;
-        }
-        
-        .quick-start {
-            background: #f8f9fa;
-            padding: 2rem;
-            border-radius: 12px;
-            margin: 3rem 0;
-        }
-        
-        .quick-start h2 {
-            color: #333;
-            margin-bottom: 1rem;
-        }
-        
-        .code-block {
-            background: #1e1e1e;
-            color: #d4d4d4;
-            padding: 1.5rem;
-            border-radius: 8px;
-            margin: 1rem 0;
-            font-family: 'Monaco', 'Consolas', monospace;
-            overflow-x: auto;
-        }
-        
-        .footer {
-            text-align: center;
-            padding: 2rem 0;
-            color: #666;
-            border-top: 1px solid #eee;
-        }
-        
-        .npm-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: #cb3837;
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-        
-        .github-stats {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            margin: 1rem 0;
-            flex-wrap: wrap;
-        }
-        
-        .stat-badge {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            backdrop-filter: blur(10px);
-        }
-        
-        @media (max-width: 768px) {
-            .header h1 { font-size: 2.5rem; }
-            .header .subtitle { font-size: 1.1rem; }
-            .actions { flex-direction: column; align-items: center; }
-            .btn { width: 100%; max-width: 300px; justify-content: center; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentJS</title>
+<meta name="description" content="AgentJS is a TypeScript library for agent-based models, with live examples that run in the page.">
+<link rel="canonical" href="https://prayasabhinav.github.io/AgentJS/">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-    <div class="header">
-        <div class="container">
-            <h1>AgentJS Core</h1>
-            <p class="subtitle">TypeScript-first Agent-Based Modeling Framework</p>
-            
-            <div class="github-stats">
-                <span class="stat-badge">🚀 v1.1.0</span>
-                <span class="stat-badge">📊 ABM Framework</span>
-                <span class="stat-badge">🎨 p5.js Viz</span>
-                <span class="stat-badge">🧠 ML Ready</span>
-            </div>
-            
-            <div class="actions">
-                <a href="https://www.npmjs.com/package/agentjs-core" class="npm-badge">
-                    📦 npm install agentjs-core
-                </a>
-                <a href="https://github.com/anti-games-project/AgentJS/wiki" class="btn btn-primary">
-                    📚 Documentation
-                </a>
-                <a href="https://github.com/anti-games-project/AgentJS" class="btn btn-secondary">
-                    ⭐ View on GitHub
-                </a>
-                <a href="https://github.com/anti-games-project/AgentJS/tree/main/examples" class="btn btn-secondary">
-                    🎮 Try Examples
-                </a>
-            </div>
-        </div>
-    </div>
-    
-    <div class="main-content">
-        <div class="container">
-            <div class="content-section">
-                <div class="quick-start">
-                    <h2>🚀 Quick Start</h2>
-                    <p>Create your first agent-based simulation in minutes:</p>
-                    
-                    <div class="code-block">npm install agentjs-core p5</div>
-                    
-                    <div class="code-block">import { BaseAgent, ContinuousSpace, AgentManager } from 'agentjs-core';
+<header class="site-head">
+  <a class="name" href="">AgentJS <span>agent-based modelling in the browser</span></a>
+  <nav aria-label="Site">
+    <a href="#examples">Examples</a>
+    <a href="guide/">Guide</a>
+    <a href="api/">API</a>
+    <a href="https://github.com/prayasabhinav/AgentJS">GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="prose">
+    <h1>AgentJS</h1>
+    <p class="lede">AgentJS is a TypeScript library for agent-based models: simulations in which many small agents each follow simple rules and something larger shows up. It runs in the browser or in Node.js, and draws with p5.js when you want to see the model run.</p>
+    <p>You write your own agents. The library supplies the places they live in (a grid, or a continuous space), the schedulers that give each agent its turn, networks of connections, behaviour trees, and a layer for agents run by small trained models. There are no analytics or cookies on this site.</p>
+  </div>
 
-class RandomWalker extends BaseAgent {
-  step(): void {
-    const angle = Math.random() * Math.PI * 2;
-    this.move(Math.cos(angle) * 2, Math.sin(angle) * 2);
+  <div class="prose">
+    <h2 id="install">Install</h2>
+    <p>npm has version 1.0.1. The examples here use 1.1.0, which adds NSMnum, and which you build from the repository:</p>
+<pre><code>git clone https://github.com/prayasabhinav/AgentJS.git
+cd AgentJS
+npm ci
+npm run build:framework   # writes dist/index.es.js, the library as one module</code></pre>
+    <p>For a browser page without a build step, copy <a href="lib/agentjs.es.js">lib/agentjs.es.js</a> from this site, which is that same build. <a href="lib/README.md">lib/README.md</a> says how it was made.</p>
+
+    <h2 id="quick-start">Quick start</h2>
+    <p>Walkers in a continuous space, run in Node.js. Save it as <code>walkers.mjs</code> in the repository folder after building, and change the import to <code>./dist/index.es.js</code>; in a project that has installed the package, the import below is the one to use.</p>
+<pre><code>import { MovingAgent, ContinuousSpace, RandomScheduler } from &#x27;agentjs-core&#x27;;
+
+class Walker extends MovingAgent {
+  constructor(id, space) {
+    super(id, {}, { x: 250, y: 250 }, { maxSpeed: 2 });
+    this.space = space;
+  }
+
+  step() {
+    this.wander(1);                            // a push in a random direction
+    super.step();                              // apply friction and the top speed, then move
+    this.space.moveAgent(this, this.position); // the space wraps the walker at the edges
   }
 }
 
-const environment = new ContinuousSpace(800, 600);
-const manager = new AgentManager(environment);
-manager.addAgent(new RandomWalker(), { x: 400, y: 300 });</div>
-                </div>
-                
-                <div class="features">
-                    <div class="feature-card">
-                        <h3>🎯 TypeScript-First</h3>
-                        <p>Built with TypeScript for type safety, autocomplete, and modern development experience. Comprehensive type definitions for all APIs.</p>
-                    </div>
-                    
-                    <div class="feature-card">
-                        <h3>🎨 Visual Excellence</h3>
-                        <p>Integrated p5.js visualization with customizable rendering, interactive controls, heat maps, and trail effects.</p>
-                    </div>
-                    
-                    <div class="feature-card">
-                        <h3>⚙️ JSON Configuration</h3>
-                        <p>Define complete simulations using JSON configs. No coding required for standard models. Perfect for researchers and educators.</p>
-                    </div>
-                    
-                    <div class="feature-card">
-                        <h3>🧠 ML Integration</h3>
-                        <p>Built-in TensorFlow.js support for reinforcement learning, behavior cloning, and neural network-driven agent behaviors.</p>
-                    </div>
-                    
-                    <div class="feature-card">
-                        <h3>📊 Data Collection</h3>
-                        <p>Comprehensive data collection with CSV/JSON export, statistical analysis, and Chart.js integration for real-time plotting.</p>
-                    </div>
-                    
-                    <div class="feature-card">
-                        <h3>🌐 Multi-Environment</h3>
-                        <p>Support for continuous spaces, discrete grids, and network topologies. Spatial indexing for high-performance simulations.</p>
-                    </div>
-                    
-                    <div class="feature-card">
-                        <h3>🎓 Educational Focus</h3>
-                        <p>Designed for teaching and learning ABM concepts. Extensive examples, tutorials, and classroom-ready materials.</p>
-                    </div>
-                    
-                    <div class="feature-card">
-                        <h3>🔧 Research Ready</h3>
-                        <p>Parameter sweeps, optimization algorithms, reproducible experiments with seeded randomness, and publication-quality output.</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="content-section">
-                <h2 style="text-align: center; margin-bottom: 2rem; color: #333;">🎮 Example Demos</h2>
-                <div class="features">
-                    <div class="feature-card">
-                        <h3>🐦 Starling Murmuration</h3>
-                        <p>Research-accurate flocking with topological neighbors. Compare ML-enhanced vs rule-based flocking behaviors.</p>
-                        <a href="https://github.com/anti-games-project/AgentJS/blob/main/examples/ml-models/demos/flocking-demo.html" style="color: #667eea; text-decoration: none; font-weight: 600;">🔗 Link to Demo</a>
-                    </div>
-                    
-                    <div class="feature-card">
-                        <h3>🧠 ML vs Rule-Based Agents</h3>
-                        <p>Interactive comparison of machine learning and traditional rule-based agent behaviors with pathfinding and obstacle avoidance.</p>
-                        <a href="https://github.com/anti-games-project/AgentJS/blob/main/examples/ml-models/demos/p5-behavior-demo.html" style="color: #667eea; text-decoration: none; font-weight: 600;">🔗 Link to Demo</a>
-                    </div>
-                    
-                    <div class="feature-card">
-                        <h3>🎮 Interactive Demo Hub</h3>
-                        <p>Central hub showcasing all AgentJS demos with configurable parameters and real-time visualization controls.</p>
-                        <a href="https://github.com/anti-games-project/AgentJS/blob/main/examples/ml-models/demos/index.html" style="color: #667eea; text-decoration: none; font-weight: 600;">🔗 Link to Demo</a>
-                    </div>
-                    
-                    <div class="feature-card">
-                        <h3>⚡ Advanced Visualization</h3>
-                        <p>Comprehensive demo showcasing particle effects, heat maps, trails, and performance optimization features.</p>
-                        <a href="https://github.com/anti-games-project/AgentJS/blob/main/examples/week5-advanced-visualization-demo.html" style="color: #667eea; text-decoration: none; font-weight: 600;">🔗 Link to Demo</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="footer">
-        <div class="container">
-            <p>Built with ❤️ for the agent-based modeling community</p>
-            <p><a href="https://github.com/anti-games-project/AgentJS/wiki" style="color: #667eea;">Documentation</a> • 
-               <a href="https://github.com/anti-games-project/AgentJS" style="color: #667eea;">GitHub</a> • 
-               <a href="https://www.npmjs.com/package/agentjs-core" style="color: #667eea;">npm</a></p>
-        </div>
-    </div>
+const space = new ContinuousSpace({
+  width: 500,
+  height: 500,
+  boundaryType: &#x27;periodic&#x27;,
+  enableSpatialIndex: true,
+  maxObjectsPerNode: 10,
+  maxTreeDepth: 6,
+});
+const scheduler = new RandomScheduler();
+
+for (let i = 0; i &lt; 100; i++) {
+  const walker = new Walker(`walker-${i}`, space);
+  space.addAgent(walker);
+  scheduler.addAgent(walker);
+}
+
+for (let step = 0; step &lt; 200; step++) scheduler.step();
+
+const away = space.getAllAgents().filter((walker) =&gt; space.distance(walker.position, { x: 250, y: 250 }) &gt; 50);
+console.log(`after ${scheduler.getCurrentStep()} steps, ${away.length} of ${space.getAgentCount()} walkers are more than 50 from the start`);</code></pre>
+    <p>It prints a line such as <code>after 200 steps, 60 of 100 walkers are more than 50 from the start</code>. The same model, drawn, is the first example below.</p>
+    <p>The pattern is the same everywhere. An agent class has a <code>step()</code> method. An environment (<code>ContinuousSpace</code> or <code>Grid2D</code>) holds the agents and answers questions about where they are. A scheduler holds the agents and calls each one's <code>step()</code> once per <code>scheduler.step()</code>. Drawing is separate and only reads the model. The <a href="guide/">guide</a> goes through it in more detail.</p>
+  </div>
+
+  <div>
+    <h2 id="examples">Examples</h2>
+    <p class="small prose">Each one runs in the page. Under it is its explanation and its full source, which is the file the page runs.</p>
+    <ol class="plates">
+    <li><span class="num">1</span><div><a href="examples/walkers/">Walkers in a continuous space</a><p>Points wander over a space with joined edges; the space reports who is near whom. <span class="small mono">ContinuousSpace, MovingAgent</span></p></div></li>
+    <li><span class="num">2</span><div><a href="examples/grid/">Two kinds on a grid</a><p>Two kinds of dweller move when too few neighbours are like them, and the grid sorts itself. <span class="small mono">Grid2D, BaseAgent</span></p></div></li>
+    <li><span class="num">3</span><div><a href="examples/network/">Opinions along connections</a><p>Points on a ring move their opinions towards those they are connected to. <span class="small mono">NetworkManager</span></p></div></li>
+    <li><span class="num">4</span><div><a href="examples/behaviour-tree/">Points with a behaviour tree</a><p>Each point runs its own tree: rest when tired, go to the marker when near, otherwise wander. <span class="small mono">BehaviorTree</span></p></div></li>
+    <li><span class="num">5</span><div><a href="examples/nsmnum/">NSMnum with untrained choosers</a><p>Two agent types each get a small model of their own, and the untrained models answer close to chance. <span class="small mono">NSMnumTable, TensorFlowChooser</span></p></div></li>
+    </ol>
+  </div>
+
+  <div class="prose">
+    <h2 id="nsmnum">NSMnum</h2>
+    <p>An NSMnum is a small model that answers only with a number: the place of one action in a list, or none. It writes no text and does not act; your code checks the answer and decides what runs. In AgentJS each agent type can have its own. The method is called <a href="https://github.com/koherarchitecture/ungli">ungli</a>, and the parts of an NSMnum are listed on the <a href="https://syntax.prayasabhinav.net/nsmnum/">NSMnum page of SYNTAX</a>. The <a href="examples/nsmnum/">last example</a> shows it running with untrained models, which answer close to chance; a real one is trained on the keys of the person it works for.</p>
+
+    <h2 id="more">More</h2>
+    <ul>
+      <li><a href="guide/">Guide</a>: how a model is put together, in the browser and in Node.js.</li>
+      <li><a href="guide/configuration.html">Settings</a>: what <code>ConfigurationManager</code> does and does not do.</li>
+      <li><a href="api/">API reference</a>, generated from the source.</li>
+      <li><a href="https://github.com/prayasabhinav/AgentJS">Repository</a>, <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a>, <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">changelog</a>, <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">licence</a>. To report a problem or suggest a change, open an issue or a pull request there.</li>
+    </ul>
+  </div>
+</main>
+<footer class="site-foot">
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+</footer>
 </body>
 </html>

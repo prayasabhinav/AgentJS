@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walkers in a continuous space · AgentJS</title>
+<meta name="description" content="One hundred and forty points wander over a space whose edges join up, and the space tells each one who is near it.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="importmap">
+{
+  "imports": {
+    "agentjs-core": "../../lib/agentjs.es.js",
+    "@tensorflow/tfjs": "../../lib/no-tfjs.js"
+  }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+</head>
+<body>
+<header class="site-head">
+  <a class="name" href="../../">AgentJS <span>agent-based modelling in the browser</span></a>
+  <nav aria-label="Site">
+    <a href="../../#examples">Examples</a>
+    <a href="../../guide/">Guide</a>
+    <a href="../../api/">API</a>
+    <a href="https://github.com/prayasabhinav/AgentJS">GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="prose">
+    <h1>Walkers in a continuous space</h1>
+    <p class="lede">One hundred and forty points wander over a space whose edges join up, and the space tells each one who is near it.</p>
+  </div>
+
+  <figure class="plate">
+    <div class="stage" id="stage"></div>
+    <figcaption>
+      <span class="readout" id="readout" role="status" aria-live="off">starting</span>
+      <span class="controls">
+
+        <button type="button" id="run">Pause</button>
+        <button type="button" id="reset">Reset</button>
+      </span>
+    </figcaption>
+  </figure>
+  <p class="legend small"><span class="key"><span class="swatch ink round"></span>fewer than three walkers within reach</span><span class="key"><span class="swatch a round"></span>three or more within reach</span></p>
+
+  <div class="prose">
+    <p>Each walker is a <code>MovingAgent</code>. Every step it gets a small push in a random direction, the agent applies its own friction and top speed, and the <code>ContinuousSpace</code> moves it, wrapping it round when it crosses an edge because the boundary is <code>periodic</code>.</p>
+    <p>Then the space answers one question for each walker: which other walkers are within 32 units? A walker with three or more within that distance is drawn larger and in colour, with a line to each of them. Nothing steers the walkers towards one another, so groups appear and break up by chance.</p>
+    <p>The space keeps a spatial index (a quadtree), which is why the neighbour question stays quick as the number of walkers grows. A <code>RandomScheduler</code> runs the walkers in a new order every step.</p>
+    <h2>Classes used</h2>
+    <p class="classes"><code>MovingAgent</code>, <code>ContinuousSpace</code> (<code>moveAgent</code>, <code>findNeighbors</code>), <code>RandomScheduler</code>.</p>
+  </div>
+
+  <div class="source-head">
+    <h2>Source</h2>
+    <p class="small">This is <a href="example.js">example.js</a>, the file this page runs.</p>
+  </div>
+  <pre class="source" tabindex="0"><code id="source">Loading the source…</code></pre>
+</main>
+<footer class="site-foot">
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+</footer>
+<script type="module" src="example.js"></script>
+<script type="module" src="../../assets/source.js"></script>
+</body>
+</html>

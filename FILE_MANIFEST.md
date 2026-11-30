@@ -1,232 +1,61 @@
-# AgentJS NPM Package - File Manifest
+# AgentJS file manifest
 
-This document provides a complete listing of all files included in the @agentjs/core NPM package with their purposes.
+What is in the repository (https://github.com/prayasabhinav/AgentJS) and what the published package, `agentjs-core`, carries. Checked against the tree at version 1.1.0 on 30 November 2026.
 
-## Package Metadata & Configuration
+## Repository root
 
-- **package.json** - NPM package configuration with dependencies, scripts, and metadata
-- **README.md** - Main documentation with installation, usage examples, and API overview  
-- **CHANGELOG.md** - Version history and release notes for all package versions
-- **LICENSE** - MIT license for open-source distribution
-- **.npmignore** - Specifies files to exclude from the published NPM package
-- **tsconfig.json** - TypeScript compiler configuration for development
-- **tsconfig.build.json** - TypeScript compiler configuration for production builds
+- **package.json**: package configuration (`agentjs-core`, scripts, dependencies, the `agentjs-key` command).
+- **package-lock.json**: the locked dependency tree, used by `npm ci`.
+- **README.md**: installation, usage, and the NSMnum section.
+- **CHANGELOG.md**: version history.
+- **LICENSE**: MIT licence.
+- **FILE_MANIFEST.md**: this file.
+- **deploy-to-github.sh**: pushes a local copy to a GitHub repository you name (it builds, commits, and asks before any force push).
+- **tsconfig.json**, **tsconfig.build.json**: TypeScript configuration for development and for the build of type declarations.
+- **vite.config.ts**: the library build (`npm run build:framework`), which writes `dist/index.es.js`, `dist/index.cjs.js` and `dist/index.umd.js` from `src/index.ts`.
+- **.gitignore**, **.npmignore**: what git and the published package leave out.
+- **.github/workflows/publish.yml**: publishes to npm from a pushed `v*` tag, with trusted publishing.
+- **test-comprehensive.mjs**, **test-network-manager.mjs**, **test-visualization-exports.mjs**, **test-nsmnum.mjs**: the tests `npm test` runs, against the built package in `dist/`, so build first.
 
-## Compiled Distribution Files (/dist)
+## bin/
 
-### Main Entry Points
-- **dist/index.es.js** - ES Module format for modern JavaScript environments
-- **dist/index.cjs.js** - CommonJS format for Node.js and legacy bundlers
-- **dist/index.umd.js** - Universal Module Definition for browser script tags
-- **dist/index.d.ts** - Main TypeScript type definitions entry point
-- **dist/index-full.d.ts** - Complete type definitions including all exports
+- **bin/agentjs-key.mjs**: the terminal keyer, `npx agentjs-key sheet.json my.keys.jsonl`.
 
-### Core Framework Types (/dist/core)
-- **dist/core/AgentManager.d.ts** - Type definitions for central agent lifecycle management
-- **dist/core/Simulation.d.ts** - Type definitions for simulation orchestration
-- **dist/core/index.d.ts** - Core module barrel exports
+## src/
 
-### Agent System Types (/dist/core/agents)
-- **dist/core/agents/Agent.d.ts** - Abstract base agent interface definitions
-- **dist/core/agents/BaseAgent.d.ts** - Basic agent implementation types
-- **dist/core/agents/MovingAgent.d.ts** - Movement-capable agent types
-- **dist/core/agents/NetworkAgent.d.ts** - Social network agent types
-- **dist/core/agents/index.d.ts** - Agent module exports
+The library, in TypeScript. `src/index.ts` is the entry point the build uses; `src/index-full.ts` is a longer list of exports that the build does not use.
 
-### Environment Types (/dist/core/environment)
-- **dist/core/environment/Environment.d.ts** - Abstract environment interface
-- **dist/core/environment/ContinuousSpace.d.ts** - 2D continuous space types
-- **dist/core/environment/Grid2D.d.ts** - Discrete grid environment types
+- **src/core/**: `AgentManager.ts` (a store of agents), `Simulation.ts` (not exported by `src/index.ts`), and:
+  - `agents/`: `Agent`, `BaseAgent`, `MovingAgent`, `NetworkAgent`.
+  - `environment/`: `Environment`, `ContinuousSpace`, `Grid2D`.
+  - `scheduling/`: `Scheduler`, `RandomScheduler`, `SequentialScheduler`.
+  - `network/`: `NetworkManager`, `SocialInfluence`, `NetworkFormation`.
+  - `behaviors/`: `BehaviorTree` and `CommonBehaviors`.
+  - `interactions/`: `InteractionEngine`.
+  - `performance/`: `PerformanceBenchmark`.
+- **src/ml/**: `MLAgent`, `ModelRegistry`, `StateEncoder`, `MLPerformanceManager`, `GenericDataCollector`, the interfaces, `NSMnum.ts` (NSMnum, the chooser and the keying functions), and `models/` (`FlockingMLModel`, `EconomicMLModel`, `NetworkFormationModel`).
+- **src/visualization/**: `Visualizer`, `Camera`, `AnimationEngine`, `ParticleEffectsSystem`, `HeatMapSystem`, `AgentTrailSystem`, `InputManager`, `AgentDefinitionVisualizer`.
+- **src/analysis/**: `DataCollector`, `DataExporter`, `TrajectoryExporter`, `ChartVisualizer`, `EnhancedMetrics`, `StatisticsEngine`, `ExportManager`.
+- **src/controls/**: `SimulationController`, `ParameterManager`, `ControlPanel`. `src/index.ts` does not export these.
+- **src/performance/**: `ObjectPool`, `ViewportCuller`. `src/index.ts` does not export these.
+- **src/utils/**: `MathUtils`, `ConfigurationManager`, `ParameterTuner`.
+- **src/types/**: shared types (`core.ts`, `events.ts`, `spatial.ts`, `p5-global.d.ts`).
 
-### Scheduling Types (/dist/core/scheduling)
-- **dist/core/scheduling/Scheduler.d.ts** - Abstract scheduler interface
-- **dist/core/scheduling/RandomScheduler.d.ts** - Random activation scheduler types
-- **dist/core/scheduling/SequentialScheduler.d.ts** - Sequential activation scheduler types
+## docs/
 
-### Network Types (/dist/core/network)
-- **dist/core/network/NetworkManager.d.ts** - Social network management types
-- **dist/core/network/SocialInfluence.d.ts** - Influence propagation system types
-- **dist/core/network/NetworkFormation.d.ts** - Dynamic network creation types
+The site, served by GitHub Pages from `docs/` on `main` (https://prayasabhinav.github.io/AgentJS/).
 
-### Behavior Types (/dist/core/behaviors)
-- **dist/core/behaviors/BehaviorTree.d.ts** - Hierarchical behavior management types
-- **dist/core/behaviors/CommonBehaviors.d.ts** - Pre-built behavior pattern types
-- **dist/core/behaviors/index.d.ts** - Behavior module exports
+- **docs/index.html**: the landing page. **docs/guide/**: the guide and the settings page.
+- **docs/examples/<name>/**: one folder per live example, an `index.html` and the `example.js` it runs and shows. The names are `walkers`, `grid`, `network`, `behaviour-tree` and `nsmnum`.
+- **docs/lib/**: `agentjs.es.js`, a copy of `dist/index.es.js` (see `docs/lib/README.md`), and `no-tfjs.js`, an empty module that stands in for TensorFlow.js on pages that do not use it.
+- **docs/assets/**: the site's stylesheet and the script that shows each example's source.
+- **docs/api/**: the API reference, generated by `npm run docs` (typedoc). `npm run clean` deletes it; run `npm run docs` to make it again.
+- **docs/.nojekyll**: tells GitHub Pages to serve the files as they are.
 
-### Interaction Types (/dist/core/interactions)
-- **dist/core/interactions/InteractionEngine.d.ts** - Agent interaction system types
+## examples/
 
-### Performance Types (/dist/core/performance)
-- **dist/core/performance/PerformanceBenchmark.d.ts** - Performance monitoring types
-- **dist/core/performance/index.d.ts** - Performance module exports
+Older demos and notes; `examples/README.md` says which of them work. `examples/remaining_errors.txt` is the browser console output from two of the demos.
 
-### Visualization Types (/dist/visualization)
-- **dist/visualization/Visualizer.d.ts** - Main p5.js rendering engine types
-- **dist/visualization/Camera.d.ts** - 2D camera control types
-- **dist/visualization/AnimationEngine.d.ts** - Animation system types
-- **dist/visualization/ParticleEffectsSystem.d.ts** - Particle effects types
-- **dist/visualization/HeatMapSystem.d.ts** - Heat map visualization types
-- **dist/visualization/AgentTrailSystem.d.ts** - Movement trail rendering types
-- **dist/visualization/InputManager.d.ts** - Input handling system types
-- **dist/visualization/AgentDefinitionVisualizer.d.ts** - Agent visual configuration types
-- **dist/visualization/index.d.ts** - Visualization module exports
+## Not in the repository
 
-### Analysis Types (/dist/analysis)
-- **dist/analysis/DataCollector.d.ts** - Real-time data collection types
-- **dist/analysis/DataExporter.d.ts** - Data export system types
-- **dist/analysis/TrajectoryExporter.d.ts** - Movement trajectory export types
-- **dist/analysis/ChartVisualizer.d.ts** - Chart.js integration types
-- **dist/analysis/EnhancedMetrics.d.ts** - Advanced metrics calculation types
-- **dist/analysis/StatisticsEngine.d.ts** - Statistical analysis types
-- **dist/analysis/ExportManager.d.ts** - Export management system types
-- **dist/analysis/index.d.ts** - Analysis module exports
-
-### Control Types (/dist/controls)
-- **dist/controls/SimulationController.d.ts** - High-level simulation control types
-- **dist/controls/ParameterManager.d.ts** - Dynamic parameter management types
-- **dist/controls/ControlPanel.d.ts** - Runtime control panel types
-- **dist/controls/index.d.ts** - Control module exports
-
-### Performance Optimization Types (/dist/performance)
-- **dist/performance/ObjectPool.d.ts** - Object pooling system types
-- **dist/performance/ViewportCuller.d.ts** - Render culling system types
-- **dist/performance/index.d.ts** - Performance module exports
-
-### Utility Types (/dist/utils)
-- **dist/utils/MathUtils.d.ts** - Mathematical utilities and Vector2D types
-- **dist/utils/ConfigurationManager.d.ts** - Configuration management types
-- **dist/utils/ParameterTuner.d.ts** - Parameter optimization types
-- **dist/utils/index.d.ts** - Utility module exports
-
-### Machine Learning Types (/dist/ml)
-- **dist/ml/interfaces.d.ts** - ML system interface definitions
-- **dist/ml/MLAgent.d.ts** - ML-enhanced agent types
-- **dist/ml/StateEncoder.d.ts** - State encoding for ML types
-- **dist/ml/ModelRegistry.d.ts** - ML model management types
-- **dist/ml/MLPerformanceManager.d.ts** - ML performance optimization types
-- **dist/ml/GenericDataCollector.d.ts** - ML data collection types
-- **dist/ml/index.d.ts** - ML module exports
-
-### ML Model Types (/dist/ml/models)
-- **dist/ml/models/FlockingMLModel.d.ts** - Flocking behavior ML model types
-- **dist/ml/models/EconomicMLModel.d.ts** - Economic behavior ML model types
-- **dist/ml/models/NetworkFormationModel.d.ts** - Network formation ML model types
-
-### Core Type Definitions (/dist/types)
-- **dist/types/core.d.ts** - Core framework type definitions
-- **dist/types/events.d.ts** - Event system type definitions
-- **dist/types/spatial.d.ts** - Spatial data structure type definitions
-
-## Source Code (/src)
-
-### Core Framework (/src/core)
-- **src/core/AgentManager.ts** - Central agent lifecycle management implementation
-- **src/core/Simulation.ts** - Main simulation orchestrator implementation
-
-### Agent System (/src/core/agents)
-- **src/core/agents/Agent.ts** - Abstract base class for all agents
-- **src/core/agents/BaseAgent.ts** - Basic agent with property management
-- **src/core/agents/MovingAgent.ts** - Agent with movement capabilities
-- **src/core/agents/NetworkAgent.ts** - Agent with social network features
-- **src/core/agents/index.ts** - Agent module barrel exports
-
-### Environment System (/src/core/environment)
-- **src/core/environment/Environment.ts** - Abstract spatial environment base
-- **src/core/environment/ContinuousSpace.ts** - 2D continuous space with quadtree
-- **src/core/environment/Grid2D.ts** - Discrete grid-based environment
-
-### Scheduling System (/src/core/scheduling)
-- **src/core/scheduling/Scheduler.ts** - Abstract scheduler for agent activation
-- **src/core/scheduling/RandomScheduler.ts** - Random order agent activation
-- **src/core/scheduling/SequentialScheduler.ts** - Sequential agent activation
-
-### Network System (/src/core/network)
-- **src/core/network/NetworkManager.ts** - Social network graph management
-- **src/core/network/SocialInfluence.ts** - Influence propagation algorithms
-- **src/core/network/NetworkFormation.ts** - Dynamic network creation rules
-
-### Behavior System (/src/core/behaviors)
-- **src/core/behaviors/BehaviorTree.ts** - Hierarchical behavior management
-- **src/core/behaviors/CommonBehaviors.ts** - Flocking, seeking, avoidance behaviors
-- **src/core/behaviors/index.ts** - Behavior module exports
-
-### Interaction System (/src/core/interactions)
-- **src/core/interactions/InteractionEngine.ts** - Agent-to-agent interaction rules
-
-### Performance Monitoring (/src/core/performance)
-- **src/core/performance/PerformanceBenchmark.ts** - Simulation performance tracking
-- **src/core/performance/index.ts** - Performance module exports
-
-### Visualization System (/src/visualization)
-- **src/visualization/Visualizer.ts** - Main p5.js rendering engine
-- **src/visualization/Camera.ts** - 2D camera with pan/zoom controls
-- **src/visualization/AnimationEngine.ts** - Smooth animation transitions
-- **src/visualization/ParticleEffectsSystem.ts** - Visual particle effects
-- **src/visualization/HeatMapSystem.ts** - Density and property heat maps
-- **src/visualization/AgentTrailSystem.ts** - Agent movement trail rendering
-- **src/visualization/InputManager.ts** - Mouse and keyboard input handling
-- **src/visualization/AgentDefinitionVisualizer.ts** - Agent visual configuration
-- **src/visualization/index.ts** - Visualization module exports
-
-### Analysis System (/src/analysis)
-- **src/analysis/DataCollector.ts** - Real-time simulation data collection
-- **src/analysis/DataExporter.ts** - Export to CSV/JSON/Excel formats
-- **src/analysis/TrajectoryExporter.ts** - Agent trajectory data export
-- **src/analysis/ChartVisualizer.ts** - Chart.js dashboard integration
-- **src/analysis/EnhancedMetrics.ts** - Advanced statistical metrics
-- **src/analysis/StatisticsEngine.ts** - Core statistics calculations
-- **src/analysis/ExportManager.ts** - Unified export management
-- **src/analysis/index.ts** - Analysis module exports
-
-### Control System (/src/controls)
-- **src/controls/SimulationController.ts** - High-level simulation controls
-- **src/controls/ParameterManager.ts** - Dynamic parameter management
-- **src/controls/ControlPanel.ts** - Runtime control widgets
-- **src/controls/index.ts** - Control module exports
-
-### Performance Optimization (/src/performance)
-- **src/performance/ObjectPool.ts** - Memory-efficient object pooling
-- **src/performance/ViewportCuller.ts** - Render optimization for large simulations
-- **src/performance/index.ts** - Performance module exports
-
-### Utilities (/src/utils)
-- **src/utils/MathUtils.ts** - Vector math and mathematical helpers
-- **src/utils/ConfigurationManager.ts** - Configuration loading and validation
-- **src/utils/ParameterTuner.ts** - Automated parameter optimization
-- **src/utils/index.ts** - Utility module exports
-
-### Machine Learning (/src/ml)
-- **src/ml/interfaces.ts** - ML system interfaces and types
-- **src/ml/MLAgent.ts** - ML-enhanced agent implementation
-- **src/ml/StateEncoder.ts** - Agent state to tensor encoding
-- **src/ml/ModelRegistry.ts** - ML model management system
-- **src/ml/MLPerformanceManager.ts** - ML performance optimization
-- **src/ml/GenericDataCollector.ts** - Training data collection
-- **src/ml/index.ts** - ML module exports
-
-### ML Models (/src/ml/models)
-- **src/ml/models/FlockingMLModel.ts** - Neural network for flocking behavior
-- **src/ml/models/EconomicMLModel.ts** - Economic decision-making model
-- **src/ml/models/NetworkFormationModel.ts** - Social network formation AI
-
-### Type Definitions (/src/types)
-- **src/types/core.ts** - Core framework type definitions
-- **src/types/events.ts** - Event system type definitions
-- **src/types/spatial.ts** - Spatial data structure types
-
-### Main Entry Point
-- **src/index.ts** - Main framework API exports
-- **src/index-full.ts** - Complete exports including all submodules
-
-## Package Structure Summary
-
-Total Files: 200+ files
-- TypeScript Source: 60+ implementation files
-- Type Definitions: 130+ .d.ts files with source maps
-- Distribution Builds: 3 formats (ES, CommonJS, UMD) with source maps
-- Documentation: README, CHANGELOG, LICENSE
-- Configuration: TypeScript, NPM, build configs
-
-Package Size: ~1.6 MB compressed, ~6.5 MB unpacked
-
-This package provides a complete Agent-Based Modeling framework for browser and Node.js environments with full TypeScript support, multiple build formats, and comprehensive documentation.
+`dist/` (the build, ignored by git) holds the compiled files: `index.es.js`, `index.cjs.js`, `index.umd.js`, their source maps, and `.d.ts` type declarations. The published package contains `dist/`, `bin/`, `README.md` and `CHANGELOG.md` (the `files` list in `package.json`).

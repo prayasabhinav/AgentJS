@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · AgentJS</title>
+<meta name="description" content="What ConfigurationManager provides, and what it leaves to your code.">
+<link rel="canonical" href="https://prayasabhinav.github.io/AgentJS/guide/configuration.html">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-head">
+  <a class="name" href="../">AgentJS <span>agent-based modelling in the browser</span></a>
+  <nav aria-label="Site">
+    <a href="../#examples">Examples</a>
+    <a href="../guide/">Guide</a>
+    <a href="../api/">API</a>
+    <a href="https://github.com/prayasabhinav/AgentJS">GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="prose">
+    <h1>Settings</h1>
+    <p class="lede"><code>ConfigurationManager</code> holds a model's settings: numbers with limits, presets, and a JSON form you can save and load. It does not build a simulation from them.</p>
+    <p>That is the part to be clear about. The settings are a checked bag of values (how many agents to start with, the width of the space, whether trails are drawn). Your code reads them and builds the model. Nothing in the library turns a settings file into agents.</p>
+<pre><code>import { ConfigurationManager } from &#x27;agentjs-core&#x27;;
+
+const config = new ConfigurationManager();
+config.on(&#x27;config:validation-error&#x27;, (message) =&gt; console.log(&#x27;refused:&#x27;, message));
+
+config.setParameter(&#x27;agents.initialCount&#x27;, 80);             // true: it is a number from 1 to 1000
+config.setParameter(&#x27;agents.initialCount&#x27;, 5000);           // false: out of range, and &#x27;config:validation-error&#x27; is emitted
+config.updateConfig({ environment: { width: 1000 } });      // merge a partial configuration
+
+console.log(config.getParameter(&#x27;agents.initialCount&#x27;), config.getParameter(&#x27;environment.width&#x27;));
+console.log(config.getAvailablePresets());                  // [ &#x27;educational&#x27;, &#x27;performance&#x27;, &#x27;research&#x27; ]
+config.loadPreset(&#x27;research&#x27;);
+
+const saved = config.exportConfig(&#x27;json&#x27;);                  // a JSON string
+const again = new ConfigurationManager();
+again.importConfig(saved, &#x27;json&#x27;);                          // true when the string is valid
+console.log(again.getParameter(&#x27;agents.initialCount&#x27;) === config.getParameter(&#x27;agents.initialCount&#x27;));</code></pre>
+    <h2>What it provides</h2>
+    <ul>
+      <li><code>getConfig()</code>, <code>updateConfig(partial)</code>: the whole configuration, and a merge into it. Sections are <code>simulation</code>, <code>agents</code>, <code>environment</code>, <code>network</code>, <code>visualization</code>, <code>dataCollection</code> and <code>export</code>.</li>
+      <li><code>setParameter('agents.initialCount', 80)</code> and <code>getParameter(key)</code>: one value by its dotted path. A value outside a known parameter's range is refused (the call returns <code>false</code> and <code>config:validation-error</code> is emitted). An unknown path is accepted as a custom parameter.</li>
+      <li><code>getParameterDefinition(key)</code>, <code>getParametersByCategory()</code>, <code>getSchema()</code>: the name, type, range and description of each known parameter, for building a settings panel.</li>
+      <li><code>loadPreset(name)</code>, <code>savePreset(name)</code>, <code>getAvailablePresets()</code>: the presets are <code>educational</code>, <code>performance</code> and <code>research</code>.</li>
+      <li><code>exportConfig('json' | 'yaml')</code> and <code>importConfig(text, format)</code>.</li>
+    </ul>
+    <p>NSMnum rows have their own JSON form, read by <code>tableFromJSON</code>; the <a href="https://github.com/prayasabhinav/AgentJS#nsmnum-each-agent-type-run-by-its-own-small-model">README</a> describes it.</p>
+  </div>
+</main>
+<footer class="site-foot">
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+</footer>
+</body>
+</html>

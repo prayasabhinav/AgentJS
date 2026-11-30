@@ -6,6 +6,8 @@
 
 A powerful, TypeScript-first agent-based modeling framework with built-in p5.js visualization, designed for creating interactive simulations, social impact games, and educational experiences.
 
+**Live examples, a guide and the API reference: https://prayasabhinav.github.io/AgentJS/**
+
 ## 🎯 Description
 
 AgentJS Core is a comprehensive framework for building agent-based models (ABMs) in the browser or Node.js. It provides a robust foundation for simulating complex systems through autonomous agents that interact within defined environments. Whether you're modeling social networks, ecological systems, economic markets, or creating educational games about social dynamics, AgentJS Core offers the tools you need.
@@ -18,7 +20,7 @@ AgentJS Core is a comprehensive framework for building agent-based models (ABMs)
 - 🧠 **ML Integration** - TensorFlow.js support for intelligent agent behaviors
 - 🔢 **NSMnum** - each agent type run by its own small model, which answers only with the number of an action from a list or none, trained on your own keys ([NSMnum syntax](https://syntax.prayasabhinav.net/nsmnum/))
 - 📊 **Data Analysis** - Comprehensive metrics collection and export capabilities
-- ⚙️ **JSON Configuration** - Define complete simulations via JSON configuration files
+- ⚙️ **Settings** - Checked settings with presets, saved and loaded as JSON (your code builds the model from them)
 - 🎮 **Game-Ready** - Designed for educational games and interactive simulations
 - 📦 **TypeScript First** - Full type safety and excellent IDE support
 - ⚡ **Performance Optimized** - Spatial indexing, object pooling, and efficient scheduling
@@ -33,54 +35,64 @@ npm install agentjs-core p5
 
 Note: p5.js is a peer dependency and must be installed separately.
 
+npm has version 1.0.1. Version 1.1.0, which adds NSMnum, is built from this repository:
+
+```bash
+git clone https://github.com/prayasabhinav/AgentJS.git
+cd AgentJS
+npm ci
+npm run build
+```
+
 ### Basic Example
 
-```typescript
-import { BaseAgent, ContinuousSpace, AgentManager, RandomScheduler } from 'agentjs-core';
+Walkers in a continuous space, run in Node.js. The environment holds the agents and answers questions about where they are; the scheduler calls each agent's `step()`; the agent moves itself, and `moveAgent` makes the space apply its boundary. In a clone, build first and import `./dist/index.es.js` in place of `agentjs-core`.
 
-// Create a simple agent that moves randomly
-class RandomWalker extends BaseAgent {
-  constructor(id) {
-    super(id);
-    this.setProperty('x', Math.random() * 500);
-    this.setProperty('y', Math.random() * 500);
-    this.setProperty('speed', 2);
+```javascript
+import { MovingAgent, ContinuousSpace, RandomScheduler } from 'agentjs-core';
+
+class Walker extends MovingAgent {
+  constructor(id, space) {
+    super(id, {}, { x: 250, y: 250 }, { maxSpeed: 2 });
+    this.space = space;
   }
 
   step() {
-    const angle = Math.random() * Math.PI * 2;
-    const dx = Math.cos(angle) * this.getProperty('speed');
-    const dy = Math.sin(angle) * this.getProperty('speed');
-    
-    this.setProperty('x', this.getProperty('x') + dx);
-    this.setProperty('y', this.getProperty('y') + dy);
+    this.wander(1);                            // a push in a random direction
+    super.step();                              // apply friction and the top speed, then move
+    this.space.moveAgent(this, this.position); // the space wraps the walker at the edges
   }
 }
 
-// Set up the simulation
-const environment = new ContinuousSpace(500, 500);
+const space = new ContinuousSpace({
+  width: 500,
+  height: 500,
+  boundaryType: 'periodic',
+  enableSpatialIndex: true,
+  maxObjectsPerNode: 10,
+  maxTreeDepth: 6,
+});
 const scheduler = new RandomScheduler();
-const manager = new AgentManager(environment, scheduler);
 
-// Add agents
 for (let i = 0; i < 100; i++) {
-  const agent = new RandomWalker(`walker-${i}`);
-  manager.addAgent(agent);
+  const walker = new Walker(`walker-${i}`, space);
+  space.addAgent(walker);
+  scheduler.addAgent(walker);
 }
 
-// Run simulation steps
-function animate() {
-  manager.step();
-  requestAnimationFrame(animate);
-}
-animate();
+for (let step = 0; step < 200; step++) scheduler.step();
+
+const away = space.getAllAgents().filter((walker) => space.distance(walker.position, { x: 250, y: 250 }) > 50);
+console.log(`after ${scheduler.getCurrentStep()} steps, ${away.length} of ${space.getAgentCount()} walkers are more than 50 from the start`);
 ```
+
+The same model, drawn with p5.js, is the first of the [live examples](https://prayasabhinav.github.io/AgentJS/).
 
 ## 📚 Use Cases
 
 ### Educational Simulations
 Create interactive lessons about complex systems:
-- **Ecosystem Dynamics** - Model predator-prey relationships, food webs
+- **Population Dynamics** - Model growth, competition and spread
 - **Disease Spread** - Simulate epidemics and intervention strategies
 - **Traffic Flow** - Demonstrate emergence in transportation systems
 - **Economic Markets** - Show supply/demand, market dynamics
@@ -101,7 +113,7 @@ Conduct computational experiments:
 
 ### Interactive Art
 Create generative and responsive experiences:
-- **Flocking Behaviors** - Beautiful emergent patterns
+- **Collective Motion** - Beautiful emergent patterns
 - **Particle Systems** - Dynamic visual effects
 - **Generative Landscapes** - Evolving virtual worlds
 - **Interactive Installations** - Responsive to user input
@@ -110,158 +122,102 @@ Create generative and responsive experiences:
 
 ### Creating Custom Agents
 
-```typescript
+```javascript
 import { MovingAgent, NetworkAgent } from 'agentjs-core';
 
-// Agent with movement capabilities
-class Predator extends MovingAgent {
-  constructor(id) {
-    super(id);
-    this.setProperty('huntingRange', 50);
-    this.setProperty('energy', 100);
+// An agent that moves: forces push it, and step() applies friction, the top speed and the move
+class Seeker extends MovingAgent {
+  constructor(id, marker) {
+    super(id, { energy: 100 }, { x: 0, y: 0 }, { maxSpeed: 3 });
+    this.marker = marker;
   }
 
   step() {
-    // Find nearest prey
-    const neighbors = this.environment.getNeighbors(this, this.getProperty('huntingRange'));
-    const prey = neighbors.find(n => n instanceof Prey);
-    
-    if (prey) {
-      // Move toward prey
-      this.moveToward(prey.getProperty('x'), prey.getProperty('y'));
+    if (this.distanceTo(this.marker) < 200) {
+      this.moveToward(this.marker, 0.5);   // add a force towards the marker
     } else {
-      // Random walk
-      this.randomWalk();
+      this.wander(0.4);                    // add a force in a random direction
     }
-    
-    // Decrease energy
     this.setProperty('energy', this.getProperty('energy') - 1);
+    super.step();                          // friction, top speed, then the move
   }
 }
 
-// Agent with social network capabilities
-class SocialAgent extends NetworkAgent {
-  constructor(id) {
-    super(id);
-    this.setProperty('influence', Math.random());
-    this.setProperty('opinion', Math.random());
+const seeker = new Seeker('seeker-1', { x: 100, y: 50 });
+for (let i = 0; i < 100; i++) seeker.step();
+console.log(`seeker is at ${seeker.position.x.toFixed(0)}, ${seeker.position.y.toFixed(0)} with energy ${seeker.getProperty('energy')}`);
+
+// An agent with connections: connect() links it to another agent, getNeighbors() returns the agents it is linked to
+class Talker extends NetworkAgent {
+  constructor(id, opinion) {
+    super(id, { opinion });
   }
 
   step() {
-    // Get connected agents
-    const connections = this.getConnections();
-    
-    if (connections.length > 0) {
-      // Average opinions of connected agents
-      const avgOpinion = connections.reduce((sum, agent) => 
-        sum + agent.getProperty('opinion'), 0) / connections.length;
-      
-      // Update own opinion based on social influence
-      const currentOpinion = this.getProperty('opinion');
-      const newOpinion = currentOpinion * 0.9 + avgOpinion * 0.1;
-      this.setProperty('opinion', newOpinion);
-    }
+    const neighbours = this.getNeighbors();
+    if (neighbours.length === 0) return;
+    const average = neighbours.reduce((sum, agent) => sum + agent.getProperty('opinion'), 0) / neighbours.length;
+    this.setProperty('opinion', this.getProperty('opinion') * 0.9 + average * 0.1);
   }
 }
+
+const a = new Talker('a', 0);
+const b = new Talker('b', 1);
+a.connect(b, 'friend', 0.8);
+for (let i = 0; i < 10; i++) a.step();
+console.log(`a's opinion is now ${a.getProperty('opinion').toFixed(3)}; a has ${a.getConnectionCount()} connection`);
 ```
+
+`MovingAgent` moves by forces: `addForce`, `moveToward`, `moveAway` and `wander` add to its velocity, and `step()` applies friction and the top speed and moves it. Agents that are in an environment should call `environment.moveAgent(agent, agent.position)` after `super.step()`, so the environment applies its boundary and updates its index. To ask the environment who is near, use `environment.findNeighbors(position, radius, { filterFn })`, which returns `{ items }`.
 
 ### Visualization with p5.js
 
-```typescript
-import { Visualizer, Camera, HeatMapSystem } from 'agentjs-core';
-import p5 from 'p5';
+```javascript
+import { Visualizer } from 'agentjs-core';
 
-const sketch = (p: p5) => {
-  let visualizer: Visualizer;
-  let camera: Camera;
-  let heatmap: HeatMapSystem;
+// p5 must be loaded as a global (a script tag, or window.p5 = p5); the Visualizer creates the sketch itself.
+const visualizer = new Visualizer({
+  canvas: { width: 800, height: 600, background: 240 },
+  agents: { defaultSize: 6, minSize: 3, maxSize: 12, colorProperty: 'energy' },  // colour agents by their 'energy' property
+});
 
-  p.setup = () => {
-    p.createCanvas(800, 600);
-    
-    // Initialize visualization components
-    visualizer = new Visualizer(manager, {
-      canvas: { width: 800, height: 600 },
-      agents: {
-        defaultSize: 5,
-        colorProperty: 'energy', // Color agents by energy level
-        showLabels: false
-      }
-    });
-    
-    camera = new Camera(p);
-    heatmap = new HeatMapSystem(p, 800, 600, 20);
-  };
+visualizer.setEnvironment(space);                                                       // the ContinuousSpace or Grid2D agents are in
+visualizer.setAgents(new Map(space.getAllAgents().map((agent) => [agent.id, agent])));  // agents, by id
+visualizer.initialize(document.getElementById('sketch'));                               // creates the canvas inside this element
 
-  p.draw = () => {
-    p.background(255);
-    
-    // Apply camera transformations
-    camera.apply();
-    
-    // Render heatmap
-    heatmap.update(manager.getAllAgents());
-    heatmap.render();
-    
-    // Render agents
-    visualizer.render(p);
-    
-    camera.reset();
-    
-    // Step simulation
-    manager.step();
-  };
-
-  // Camera controls
-  p.mouseWheel = (event: WheelEvent) => {
-    camera.zoom(event.deltaY * 0.001);
-  };
-
-  p.mouseDragged = () => {
-    if (p.mouseIsPressed) {
-      camera.pan(p.mouseX - p.pmouseX, p.mouseY - p.pmouseY);
-    }
-  };
-};
-
-new p5(sketch);
+// Step your model on your own timer or loop; the Visualizer draws what it finds.
+// visualizer.setNetworkManager(network) draws connections; visualizer.toggleHeatMapLayer('density') and
+// visualizer.toggleAgentTrails(true) switch on the heat map and trails; visualizer.getCameraState() and
+// visualizer.setCameraState({ x, y, zoom }) move the camera.
 ```
+
+`Visualizer` owns its camera, trails, heat maps and particle effects (`getHeatMapSystem()`, `getTrailSystem()`, `getParticleSystem()`, `getAnimationEngine()`). `Camera` and `HeatMapSystem` can also be made alone: `new Camera(config)` takes an optional configuration object, not a sketch, and `new HeatMapSystem()` takes no arguments. The [live examples](https://prayasabhinav.github.io/AgentJS/) instead draw with p5.js directly, in instance mode, reading the model each frame.
 
 ### Machine Learning Integration
 
-```typescript
-import { MLAgent, ModelRegistry, StateEncoder } from 'agentjs-core';
-import * as tf from '@tensorflow/tfjs';
+An `MLAgent` asks a behaviour model what to do each step and runs the action it returns. A behaviour model is any object with these five methods; `ModelRegistry.getInstance().registerModel(name, path)` loads a TensorFlow.js model file into one.
 
-// Create an ML-enhanced agent
-class SmartAgent extends MLAgent {
-  constructor(id, model) {
-    super(id, model);
-    this.encoder = new StateEncoder(['x', 'y', 'energy', 'nearestThreat']);
-  }
+```javascript
+import { MLAgent } from 'agentjs-core';
 
-  async step() {
-    // Encode current state
-    const state = this.encoder.encode(this.getProperties());
-    
-    // Get action from model
-    const action = await this.predictAction(state);
-    
-    // Execute action
-    this.executeAction(action);
-    
-    // Store experience for training
-    const reward = this.calculateReward();
-    this.storeExperience(state, action, reward);
-  }
-}
+// Any object with these five methods is a behaviour model. This one always answers "move right".
+const alwaysRight = {
+  async predict(state) {
+    return { type: 'MOVE', parameters: { dx: 5, dy: 0 }, confidence: 1 };
+  },
+  async load() {},
+  getRequiredInputs: () => ['energy'],
+  getOutputActions: () => ['MOVE'],
+  dispose() {},
+};
 
-// Register and use models
-const registry = new ModelRegistry();
-await registry.loadModel('smart-agent', '/models/smart-agent.json');
-
-const agent = new SmartAgent('agent-1', registry.getModel('smart-agent'));
+const agent = new MLAgent('thinker', { energy: 50 });
+await agent.loadBehaviorModel(alwaysRight);
+await agent.step();                       // the model is asked, and the action it returns is run
+console.log(`x is now ${agent.position.x}`);
 ```
+
+An action is `{ type, parameters }`, where `type` is `'MOVE'` (`dx`, `dy`), `'CHANGE_PROPERTY'` (`property` with either `delta` or `absolute`), `'INTERACT'` or `'CUSTOM'`. If the model throws, the agent runs a fallback action (a random move unless one is set).
 
 ### NSMnum: each agent type run by its own small model
 
@@ -280,7 +236,7 @@ const actions: AgentAction[] = [
   { type: 'MOVE', parameters: { dx: 1, dy: 0 } },    // place 0: right
   { type: 'MOVE', parameters: { dx: -1, dy: 0 } },   // place 1: left
 ];
-const wait: AgentAction = { type: 'CHANGE_PROPERTY', parameters: { property: 'waiting', value: 1 } };
+const wait: AgentAction = { type: 'CHANGE_PROPERTY', parameters: { property: 'waiting', absolute: 1 } };
 const encode = (state: MLAgentState) => [state.properties.energy ?? 0];   // turns a state into the numbers the model reads
 
 // an untrained chooser answers almost at random; train it on your keys (below)
@@ -300,7 +256,7 @@ In code, places count from 0: `actions[0]` is place 0. An answer counts as none 
 
 `TensorFlowChooser.create(inputs, actions.length)` makes a small TensorFlow.js model with one output per action and a last one for none; `new TensorFlowChooser(model, encode, threshold)` wraps it as an NSMnum. An answer whose highest output (a softmax probability) is below the threshold counts as none; with a threshold of 0, the default, no answer is refused this way. Choose the threshold by checking the chooser's answers on keyed situations you left out of training.
 
-**The table in JSON.** Rows can be written in the same JSON file as the rest of a simulation, under `nsmnum`, and then match agents by their `kind` property instead of by class:
+**The table in JSON.** Rows can be written in a JSON file of your own, under `nsmnum`, and then match agents by their `kind` property instead of by class:
 
 ```json
 {
@@ -313,7 +269,7 @@ In code, places count from 0: `actions[0]` is place 0. An answer counts as none 
         { "type": "MOVE", "parameters": { "dx": 1, "dy": 0 } },
         { "type": "MOVE", "parameters": { "dx": -1, "dy": 0 } }
       ],
-      "none": { "type": "CHANGE_PROPERTY", "parameters": { "property": "waiting", "value": 1 } },
+      "none": { "type": "CHANGE_PROPERTY", "parameters": { "property": "waiting", "absolute": 1 } },
       "threshold": 0.6
     }
   ]
@@ -324,7 +280,7 @@ In code, places count from 0: `actions[0]` is place 0. An answer counts as none 
 import fs from 'node:fs';
 import { tableFromJSON } from 'agentjs-core';
 
-const config = JSON.parse(fs.readFileSync('simulation.json', 'utf8'));
+const config = JSON.parse(fs.readFileSync('settings.json', 'utf8'));
 const table = await tableFromJSON(config.nsmnum);   // a browser fetches each model file
 await table.assign(agents);                         // agents with properties like { kind: 'literal', distance: 0.2, concreteness: 0.8 }
 ```
@@ -357,163 +313,83 @@ On the sheet, actions are numbered from 1 and 0 means none; `readKeys` turns the
 
 `test-nsmnum.mjs` checks this behaviour against the built package; after `npm run build`, `npm test` runs it.
 
-### JSON Configuration System
+### Settings
 
-AgentJS Core features a powerful JSON configuration system that allows you to define entire simulations without writing code. Perfect for non-programmers, rapid prototyping, and sharing reproducible experiments.
+`ConfigurationManager` holds a model's settings: numbers with limits, presets, and a JSON form you can save and load. It does not build a simulation from them; your code reads the settings and builds the model.
 
-```typescript
-import { ConfigurationManager, SimulationController } from 'agentjs-core';
+```javascript
+import { ConfigurationManager } from 'agentjs-core';
 
-// Load simulation from JSON configuration
-const config = {
-  "simulation": {
-    "name": "Flocking Behavior",
-    "steps": 1000,
-    "environment": {
-      "type": "continuous",
-      "width": 800,
-      "height": 600,
-      "boundaryType": "periodic"
-    }
-  },
-  "agents": [
-    {
-      "type": "FlockingAgent",
-      "count": 100,
-      "properties": {
-        "speed": { "min": 2, "max": 4 },
-        "visionRadius": 50,
-        "separationRadius": 25,
-        "cohesionStrength": 0.05,
-        "alignmentStrength": 0.05,
-        "separationStrength": 0.15
-      }
-    }
-  ],
-  "visualization": {
-    "frameRate": 60,
-    "agentSize": 3,
-    "showTrails": true,
-    "trailLength": 20,
-    "colorScheme": "velocity"
-  },
-  "data": {
-    "collectEvery": 10,
-    "metrics": ["averageSpeed", "clusterCount", "polarization"],
-    "export": {
-      "format": "csv",
-      "filename": "flocking-data.csv"
-    }
-  }
-};
+const config = new ConfigurationManager();
+config.on('config:validation-error', (message) => console.log('refused:', message));
 
-// Initialize and run simulation
-const manager = new ConfigurationManager();
-const simulation = manager.loadConfiguration(config);
-const controller = new SimulationController(simulation);
+config.setParameter('agents.initialCount', 80);             // true: it is a number from 1 to 1000
+config.setParameter('agents.initialCount', 5000);           // false: out of range, and 'config:validation-error' is emitted
+config.updateConfig({ environment: { width: 1000 } });      // merge a partial configuration
 
-// Run with automatic data collection
-controller.run({
-  onStep: (step, metrics) => console.log(`Step ${step}:`, metrics),
-  onComplete: (results) => console.log('Simulation complete:', results)
-});
+console.log(config.getParameter('agents.initialCount'), config.getParameter('environment.width'));
+console.log(config.getAvailablePresets());                  // [ 'educational', 'performance', 'research' ]
+config.loadPreset('research');
+
+const saved = config.exportConfig('json');                  // a JSON string
+const again = new ConfigurationManager();
+again.importConfig(saved, 'json');                          // true when the string is valid
+console.log(again.getParameter('agents.initialCount') === config.getParameter('agents.initialCount'));
 ```
 
-#### ML Model Configuration
+The sections of a configuration are `simulation`, `agents`, `environment`, `network`, `visualization`, `dataCollection` and `export`. `getParameterDefinition(key)` and `getParametersByCategory()` give each known parameter's type, range and description, for building a settings panel.
 
-```json
-{
-  "ml": {
-    "models": [
-      {
-        "name": "predator-brain",
-        "type": "reinforcement",
-        "architecture": {
-          "inputSize": 8,
-          "hiddenLayers": [64, 32],
-          "outputSize": 4,
-          "activation": "relu"
-        },
-        "training": {
-          "episodes": 1000,
-          "batchSize": 32,
-          "learningRate": 0.001,
-          "rewardFunction": "custom"
-        }
-      }
-    ],
-    "agentMapping": {
-      "Predator": "predator-brain"
-    }
+### Parameter Sweeps
+
+`ParameterTuner` exists, but it does not run your model: the step that should run a simulation for each setting is a placeholder that waits 100 milliseconds. A parameter sweep is a loop around a function that builds and runs a fresh model for each value:
+
+```javascript
+import { MovingAgent, ContinuousSpace, RandomScheduler } from 'agentjs-core';
+
+// A parameter sweep is a loop: build a fresh model for each value, run it, and record what you measure
+function run(maxSpeed) {
+  const space = new ContinuousSpace({ width: 500, height: 500, boundaryType: 'periodic', enableSpatialIndex: true, maxObjectsPerNode: 10, maxTreeDepth: 6 });
+  const scheduler = new RandomScheduler(42);               // a seed makes a run repeatable
+  for (let i = 0; i < 50; i++) {
+    const walker = new MovingAgent(`walker-${i}`, {}, { x: 250, y: 250 }, { maxSpeed });
+    space.addAgent(walker);
+    scheduler.addAgent(walker);
   }
+  for (let step = 0; step < 100; step++) {
+    for (const walker of space.getAllAgents()) walker.wander(1);
+    scheduler.step();
+    for (const walker of space.getAllAgents()) space.moveAgent(walker, walker.position);
+  }
+  const far = space.getAllAgents().reduce((sum, walker) => sum + space.distance(walker.position, { x: 250, y: 250 }), 0);
+  return far / space.getAgentCount();
 }
-```
 
-#### Parameter Sweeps
-
-```typescript
-import { ParameterTuner } from 'agentjs-core';
-
-// Define parameter sweep configuration
-const sweepConfig = {
-  "baseConfig": "configs/base-simulation.json",
-  "parameters": [
-    {
-      "path": "agents[0].properties.speed",
-      "values": [1, 2, 3, 4, 5]
-    },
-    {
-      "path": "agents[0].properties.visionRadius", 
-      "range": { "min": 20, "max": 100, "step": 20 }
-    }
-  ],
-  "repetitions": 5,
-  "parallel": true
-};
-
-// Run parameter sweep
-const tuner = new ParameterTuner();
-const results = await tuner.sweep(sweepConfig);
-
-// Analyze results
-console.log('Optimal parameters:', results.optimal);
-console.log('Parameter sensitivity:', results.sensitivity);
+for (const maxSpeed of [1, 2, 3, 4]) console.log(`maxSpeed ${maxSpeed}: mean distance from the start ${run(maxSpeed).toFixed(1)}`);
 ```
 
 ### Data Collection & Analysis
 
-```typescript
-import { DataCollector, StatisticsEngine, ExportManager } from 'agentjs-core';
+`DataCollector`, `StatisticsEngine` and `ExportManager` are built around a `Simulation` class that the package does not export, and `DataCollector` collects only when that object tells it a step has completed, so they cannot be driven from the exports alone. Collect the numbers you want in your own loop. `TrajectoryExporter` needs only an `AgentManager`:
 
-// Set up data collection
-const collector = new DataCollector(manager);
-collector.addMetric('averageEnergy', () => {
-  const agents = manager.getAllAgents();
-  const totalEnergy = agents.reduce((sum, a) => sum + a.getProperty('energy'), 0);
-  return totalEnergy / agents.length;
-});
+```javascript
+import { AgentManager, MovingAgent, TrajectoryExporter } from 'agentjs-core';
 
-collector.addMetric('clusterCount', () => {
-  // Custom clustering analysis
-  return countClusters(manager.getAllAgents());
-});
+const manager = new AgentManager();
+for (let i = 0; i < 5; i++) manager.addAgent(new MovingAgent(`agent-${i}`, { energy: 100 }, { x: i * 10, y: 0 }));
 
-// Run simulation and collect data
-for (let step = 0; step < 1000; step++) {
-  manager.step();
-  collector.collect(step);
+const exporter = new TrajectoryExporter({ fields: ['energy'], sampleRate: 1 });
+const energy = [];                                         // your own numbers, collected in your own loop
+
+for (let step = 0; step < 20; step++) {
+  for (const agent of manager.getAllAgents()) agent.wander(1);
+  manager.stepAll();                                       // calls step() on every active agent
+  exporter.recordTrajectoryStep(manager, step);
+  energy.push(manager.getAllAgents().reduce((sum, agent) => sum + agent.getProperty('energy'), 0) / manager.getAgentCount());
 }
 
-// Analyze results
-const stats = new StatisticsEngine(collector.getData());
-console.log('Mean energy:', stats.mean('averageEnergy'));
-console.log('Energy std dev:', stats.standardDeviation('averageEnergy'));
-console.log('Correlation:', stats.correlation('averageEnergy', 'clusterCount'));
-
-// Export data
-const exporter = new ExportManager(collector);
-exporter.toCSV('/data/simulation-results.csv');
-exporter.toJSON('/data/simulation-results.json');
+const csv = exporter.exportTrajectoriesCSV();              // a string: write it to a file yourself
+console.log(csv.split('\n').slice(0, 3).join('\n'));
+console.log(`${csv.split('\n').length - 1} rows; mean energy at the end ${energy[energy.length - 1]}`);
 ```
 
 ## 📖 Documentation
@@ -523,16 +399,15 @@ exporter.toJSON('/data/simulation-results.json');
 - **Agents**: Autonomous entities with properties and behaviors
 - **Environment**: Spatial context where agents exist and interact
 - **Scheduler**: Controls agent activation order (random, sequential, etc.)
-- **Manager**: Coordinates agents, environment, and scheduling
+- **AgentManager**: A store of agents with queries and bulk add and remove (`stepAll()` steps them, but it knows nothing about environments or schedulers)
 - **Behaviors**: Reusable action patterns (via behavior trees)
 - **Networks**: Agent relationships and social connections
 - **Visualization**: Real-time rendering of agent states and interactions
-- **Configuration**: JSON-based simulation definitions for code-free modeling
-- **Parameter Tuning**: Automated exploration of parameter spaces
+- **Settings**: Checked settings with presets, saved as JSON (`ConfigurationManager`)
 
 ### API Reference
 
-Full API documentation is available at: [GitHub Wiki](https://github.com/anti-games-project/AgentJS/wiki)
+Full API documentation, generated from the source, is at https://prayasabhinav.github.io/AgentJS/api/. A guide and live examples are at https://prayasabhinav.github.io/AgentJS/. To rebuild the API pages: `npm run docs`.
 
 ## 🛠️ Development
 
@@ -540,7 +415,7 @@ Full API documentation is available at: [GitHub Wiki](https://github.com/anti-ga
 
 ```bash
 # Clone the repository
-git clone https://github.com/anti-games-project/AgentJS.git
+git clone https://github.com/prayasabhinav/AgentJS.git
 cd AgentJS
 
 # Install dependencies
@@ -549,7 +424,7 @@ npm install
 # Run development server
 npm run dev
 
-# Run tests
+# Run tests (after npm run build; they use the built package)
 npm test
 
 # Build for production
@@ -560,19 +435,28 @@ npm run build
 
 ```
 src/
-├── core/           # Core agent and simulation systems
-├── environment/    # Spatial environments
-├── behaviors/      # Behavior trees and actions
-├── network/        # Social network functionality
-├── visualization/  # p5.js rendering components
-├── analysis/       # Data collection and statistics
-├── ml/            # Machine learning integration
-└── utils/         # Utility functions
+├── core/           # Agents, environments, schedulers, networks, behaviour trees
+│   ├── agents/
+│   ├── environment/
+│   ├── scheduling/
+│   ├── interactions/
+│   ├── network/
+│   ├── behaviors/
+│   └── performance/
+├── analysis/       # Data collection, statistics and export
+├── controls/       # Control panel and parameter manager (not exported by the package)
+├── ml/             # Machine learning and NSMnum
+├── performance/    # Object pooling and viewport culling
+├── types/          # Shared types
+├── utils/          # Configuration, parameter tuning, maths
+└── visualization/  # p5.js rendering components
+docs/               # The site: examples, guide, API reference
+examples/           # Demos and notes (see examples/README.md)
 ```
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+Contributions are welcome. To report a problem or suggest a change, open an issue or a pull request at https://github.com/prayasabhinav/AgentJS.
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
@@ -582,10 +466,9 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 
 ## 📚 Examples
 
-Check out the `/examples` directory for complete working examples:
+Live examples, each with its explanation and full source, are at https://prayasabhinav.github.io/AgentJS/: walkers in a continuous space, two kinds on a grid, opinions along connections, a behaviour tree, and NSMnum with untrained choosers. Their source is in `docs/examples/<name>/example.js`.
 
-- `flocking-simulation.ts` - Classic boids flocking behavior
-- `ecosystem.ts` - Predator-prey ecosystem
+The `/examples` directory holds older demos and notes: `foundation-features-demo.ts`, `ml-enhanced-simulation.ts`, `ml-models/`, `week5-working-demo.html` and `week5-advanced-visualization-demo.html`. `examples/README.md` says what each does and which of them have known errors (`remaining_errors.txt`).
 
 ## 🚧 Roadmap
 
@@ -609,8 +492,7 @@ MIT License - see [LICENSE](LICENSE) file for details
 
 ## 📮 Contact
 
-- Issues: [GitHub Issues](https://github.com/anti-games-project/AgentJS/issues)
-- Discussions: [GitHub Discussions](https://github.com/anti-games-project/AgentJS/discussions)
+- Issues: [GitHub Issues](https://github.com/prayasabhinav/AgentJS/issues)
 - Email: me@prayas.in
 
 ---

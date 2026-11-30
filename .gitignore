@@ -41,8 +41,7 @@ test-*.js
 test-*.mjs
 test-*.cjs
 
-# Documentation generation
-docs/api/
+# Documentation generation: docs/api/ is committed, because GitHub Pages serves it (npm run docs makes it)
 
 # Logs
 *.log

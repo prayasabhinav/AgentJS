@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide · AgentJS</title>
+<meta name="description" content="How an AgentJS model is put together: agents, environments, schedulers, and how to run it in the browser or Node.js.">
+<link rel="canonical" href="https://prayasabhinav.github.io/AgentJS/guide">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-head">
+  <a class="name" href="../">AgentJS <span>agent-based modelling in the browser</span></a>
+  <nav aria-label="Site">
+    <a href="../#examples">Examples</a>
+    <a href="../guide/">Guide</a>
+    <a href="../api/">API</a>
+    <a href="https://github.com/prayasabhinav/AgentJS">GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="prose">
+    <h1>Guide</h1>
+    <p class="lede">How an AgentJS model is put together, and the three things people most often get wrong.</p>
+
+    <h2>The parts</h2>
+    <ul>
+      <li><strong>Agent</strong>: a class with a <code>step()</code> method. <code>BaseAgent</code> does nothing by itself; <code>MovingAgent</code> adds velocity, forces, friction and a top speed; <code>NetworkAgent</code> adds connections; <code>MLAgent</code> asks a model what to do.</li>
+      <li><strong>Environment</strong>: <code>ContinuousSpace</code> (positions are any numbers, with a quadtree for neighbour queries) or <code>Grid2D</code> (cells, with Moore or von Neumann neighbourhoods). Boundaries are <code>periodic</code>, <code>reflective</code> or <code>absorbing</code>.</li>
+      <li><strong>Scheduler</strong>: <code>RandomScheduler</code> runs the agents in a new order each step, <code>SequentialScheduler</code> in a fixed one. <code>scheduler.step()</code> calls <code>step()</code> on every active agent.</li>
+      <li><strong>NetworkManager</strong>: connections between agent ids, with a type and a weight, and questions such as degree, shortest path and density.</li>
+      <li><strong>BehaviorTree</strong>: selector, sequence, condition and action nodes, and a tree you execute once per step for each agent.</li>
+      <li><strong>AgentManager</strong>: a store of agents with queries and bulk add and remove. <code>stepAll()</code> steps them, but it knows nothing about environments or schedulers.</li>
+    </ul>
+
+    <h2>Three things to know</h2>
+    <ol>
+      <li><strong>The environment does not move agents for you.</strong> A <code>MovingAgent</code> moves itself in <code>step()</code>. To make the environment apply its boundary (wrapping, say) and update its index, call <code>environment.moveAgent(agent, agent.position)</code> afterwards, as the first example does.</li>
+      <li><strong>A scheduler holds its own list of agents.</strong> Add an agent to the environment and to the scheduler: <code>space.addAgent(a); scheduler.addAgent(a);</code>.</li>
+      <li><strong>Drawing only reads.</strong> The examples draw with p5.js in instance mode, and the model never calls p5. You can run the same model in Node.js with no drawing at all.</li>
+    </ol>
+
+    <h2>In the browser, without a build step</h2>
+    <p>The library is one ES module. It imports <code>@tensorflow/tfjs</code> by name, which a browser cannot resolve on its own, so a page needs an import map. If the page uses no NSMnum or other ML classes, point it at an empty module; this site ships one as <a href="../lib/no-tfjs.js">lib/no-tfjs.js</a>. Pages with NSMnum point it at TensorFlow.js on cdnjs.</p>
+<pre><code>&lt;script type=&quot;importmap&quot;&gt;
+{ &quot;imports&quot;: {
+    &quot;agentjs-core&quot;: &quot;./lib/agentjs.es.js&quot;,
+    &quot;@tensorflow/tfjs&quot;: &quot;./lib/no-tfjs.js&quot;
+} }
+&lt;/script&gt;
+&lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js&quot;&gt;&lt;/script&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { ContinuousSpace } from &#x27;agentjs-core&#x27;;
+  // ...
+&lt;/script&gt;</code></pre>
+    <p>Serve the folder over HTTP (<code>python3 -m http.server</code> will do); modules do not load from a <code>file:</code> address.</p>
+
+    <h2>In Node.js</h2>
+    <p>Build once with <code>npm run build:framework</code>, then import <code>dist/index.es.js</code>. The <a href="../#quick-start">quick start</a> runs this way. A parameter sweep is a loop around a function that builds and runs a fresh model for each value:</p>
+<pre><code>import { MovingAgent, ContinuousSpace, RandomScheduler } from &#x27;agentjs-core&#x27;;
+
+// A parameter sweep is a loop: build a fresh model for each value, run it, and record what you measure
+function run(maxSpeed) {
+  const space = new ContinuousSpace({ width: 500, height: 500, boundaryType: &#x27;periodic&#x27;, enableSpatialIndex: true, maxObjectsPerNode: 10, maxTreeDepth: 6 });
+  const scheduler = new RandomScheduler(42);               // a seed makes a run repeatable
+  for (let i = 0; i &lt; 50; i++) {
+    const walker = new MovingAgent(`walker-${i}`, {}, { x: 250, y: 250 }, { maxSpeed });
+    space.addAgent(walker);
+    scheduler.addAgent(walker);
+  }
+  for (let step = 0; step &lt; 100; step++) {
+    for (const walker of space.getAllAgents()) walker.wander(1);
+    scheduler.step();
+    for (const walker of space.getAllAgents()) space.moveAgent(walker, walker.position);
+  }
+  const far = space.getAllAgents().reduce((sum, walker) =&gt; sum + space.distance(walker.position, { x: 250, y: 250 }), 0);
+  return far / space.getAgentCount();
+}
+
+for (const maxSpeed of [1, 2, 3, 4]) console.log(`maxSpeed ${maxSpeed}: mean distance from the start ${run(maxSpeed).toFixed(1)}`);</code></pre>
+    <p>Step through the model by hand and measure what you want; for rows of positions, <code>TrajectoryExporter</code> works with an <code>AgentManager</code>:</p>
+<pre><code>import { AgentManager, MovingAgent, TrajectoryExporter } from &#x27;agentjs-core&#x27;;
+
+const manager = new AgentManager();
+for (let i = 0; i &lt; 5; i++) manager.addAgent(new MovingAgent(`agent-${i}`, { energy: 100 }, { x: i * 10, y: 0 }));
+
+const exporter = new TrajectoryExporter({ fields: [&#x27;energy&#x27;], sampleRate: 1 });
+const energy = [];                                         // your own numbers, collected in your own loop
+
+for (let step = 0; step &lt; 20; step++) {
+  for (const agent of manager.getAllAgents()) agent.wander(1);
+  manager.stepAll();                                       // calls step() on every active agent
+  exporter.recordTrajectoryStep(manager, step);
+  energy.push(manager.getAllAgents().reduce((sum, agent) =&gt; sum + agent.getProperty(&#x27;energy&#x27;), 0) / manager.getAgentCount());
+}
+
+const csv = exporter.exportTrajectoriesCSV();              // a string: write it to a file yourself
+console.log(csv.split(&#x27;\n&#x27;).slice(0, 3).join(&#x27;\n&#x27;));
+console.log(`${csv.split(&#x27;\n&#x27;).length - 1} rows; mean energy at the end ${energy[energy.length - 1]}`);</code></pre>
+  </div>
+</main>
+<footer class="site-foot">
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+</footer>
+</body>
+</html>

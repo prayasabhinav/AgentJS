@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two kinds on a grid · AgentJS</title>
+<meta name="description" content="A grid of two kinds of dweller, each moving when too few of its neighbours are like it, sorts itself into clusters nobody asked for.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="importmap">
+{
+  "imports": {
+    "agentjs-core": "../../lib/agentjs.es.js",
+    "@tensorflow/tfjs": "../../lib/no-tfjs.js"
+  }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+</head>
+<body>
+<header class="site-head">
+  <a class="name" href="../../">AgentJS <span>agent-based modelling in the browser</span></a>
+  <nav aria-label="Site">
+    <a href="../../#examples">Examples</a>
+    <a href="../../guide/">Guide</a>
+    <a href="../../api/">API</a>
+    <a href="https://github.com/prayasabhinav/AgentJS">GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="prose">
+    <h1>Two kinds on a grid</h1>
+    <p class="lede">A grid of two kinds of dweller, each moving when too few of its neighbours are like it, sorts itself into clusters nobody asked for.</p>
+  </div>
+
+  <figure class="plate">
+    <div class="stage" id="stage"></div>
+    <figcaption>
+      <span class="readout" id="readout" role="status" aria-live="off">starting</span>
+      <span class="controls">
+        <label class="mono" for="tolerance">Tolerance <input id="tolerance" type="range" min="0" max="0.8" step="0.05" value="0.4"> <output id="tolerance-value" for="tolerance"></output></label>
+        <button type="button" id="run">Pause</button>
+        <button type="button" id="reset">Reset</button>
+      </span>
+    </figcaption>
+  </figure>
+  <p class="legend small"><span class="key"><span class="swatch a"></span>kind A</span><span class="key"><span class="swatch b"></span>kind B</span></p>
+
+  <div class="prose">
+    <p>Each dweller is a <code>BaseAgent</code> that belongs to kind A or kind B. It looks at the cells around its own, which <code>Grid2D</code> returns as a Moore neighbourhood (the eight cells around it), and counts how many of the occupied ones hold its own kind.</p>
+    <p>If that share is below the tolerance on the slider, the dweller moves to a random empty cell; otherwise it stays. At a tolerance of 40% nobody demands to be in the majority, yet the grid ends up in large single-kind patches. Move the slider and watch the patches change. A few dwellers also move each step for no reason, so the grid never quite settles.</p>
+    <p>The grid allows one dweller to a cell (<code>allowMultipleOccupancy: false</code>), so <code>getEmptyCells</code> and <code>placeAgentAtCell</code> do the moving.</p>
+    <h2>Classes used</h2>
+    <p class="classes"><code>Grid2D</code> (<code>getCellNeighbors</code>, <code>getAgentsAtCell</code>, <code>getAgentGridCoordinate</code>, <code>getEmptyCells</code>, <code>placeAgentAtCell</code>), <code>BaseAgent</code>, <code>RandomScheduler</code>.</p>
+  </div>
+
+  <div class="source-head">
+    <h2>Source</h2>
+    <p class="small">This is <a href="example.js">example.js</a>, the file this page runs.</p>
+  </div>
+  <pre class="source" tabindex="0"><code id="source">Loading the source…</code></pre>
+</main>
+<footer class="site-foot">
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+</footer>
+<script type="module" src="example.js"></script>
+<script type="module" src="../../assets/source.js"></script>
+</body>
+</html>
