@@ -1,6 +1,6 @@
 {
   "name": "@prayas_abhinav/agentjs-core",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "A TypeScript library for agent-based models (ABM), in the browser or Node.js, with live examples and a builder, taali, that makes a model from blocks with no code.",
   "type": "module",
   "main": "dist/index.cjs.js",
