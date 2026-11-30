@@ -87,13 +87,13 @@ console.log(`after ${scheduler.getCurrentStep()} steps, ${away.length} of ${spac
     <li><span class="num">2</span><div><a href="examples/grid/">Two kinds on a grid</a><p>Two kinds of dweller move when too few neighbours are like them, and the grid sorts itself. <span class="small mono">Grid2D, BaseAgent</span></p></div></li>
     <li><span class="num">3</span><div><a href="examples/network/">Opinions along connections</a><p>Points on a ring move their opinions towards those they are connected to. <span class="small mono">NetworkManager</span></p></div></li>
     <li><span class="num">4</span><div><a href="examples/behaviour-tree/">Points with a behaviour tree</a><p>Each point runs its own tree: rest when tired, go to the marker when near, otherwise wander. <span class="small mono">BehaviorTree</span></p></div></li>
-    <li><span class="num">5</span><div><a href="examples/nsmnum/">NSMnum with untrained choosers</a><p>Two agent types each get a small model of their own, and the untrained models answer close to chance. <span class="small mono">NSMnumTable, TensorFlowChooser</span></p></div></li>
+    <li><span class="num">5</span><div><a href="examples/nsmnum/">NSMnum with untrained choosers</a><p>Two agent types each get a small model of their own, and the untrained models answer from random weights. <span class="small mono">NSMnumTable, TensorFlowChooser</span></p></div></li>
     </ol>
   </div>
 
   <div class="prose">
     <h2 id="nsmnum">NSMnum</h2>
-    <p>An NSMnum is a small model that answers only with a number: the place of one action in a list, or none. It writes no text and does not act; your code checks the answer and decides what runs. In AgentJS each agent type can have its own. The method is called <a href="https://github.com/koherarchitecture/ungli">ungli</a>, and the parts of an NSMnum are listed on the <a href="https://syntax.prayasabhinav.net/nsmnum/">NSMnum page of SYNTAX</a>. The <a href="examples/nsmnum/">last example</a> shows it running with untrained models, which answer close to chance; a real one is trained on the keys of the person it works for.</p>
+    <p>An NSMnum is a small model that answers only with a number: the place of one action in a list, or none. It writes no text and does not act; your code checks the answer and decides what runs. In AgentJS each agent type can have its own. The method is called <a href="https://github.com/koherarchitecture/ungli">ungli</a>, and the parts of an NSMnum are listed on the <a href="https://syntax.prayasabhinav.net/nsmnum/">NSMnum page of SYNTAX</a>. The <a href="examples/nsmnum/">last example</a> shows it running with untrained models, whose answers come from random weights and mean nothing; a real one is trained on the keys of the person it works for.</p>
 
     <h2 id="more">More</h2>
     <ul>
