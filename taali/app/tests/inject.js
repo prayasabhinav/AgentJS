@@ -70,6 +70,51 @@
         const sp = $('#specBtn'); sp.click(); await wait(200);
         return out({ page: page.length, code: code.length, blobs: blobs.length });
       }
+      if (mode === 'keying') {   // the small model: export refused, keyed by pressing the page's own buttons until the gate passes, export then works
+        const r = {};
+        const blobs = []; const orig = URL.createObjectURL; URL.createObjectURL = (b) => { blobs.push(b); return orig(b); };
+        r.titleBefore = $('#title').textContent;
+        $('#pageBtn').click(); $('#codeBtn').click(); await wait(300);
+        r.refusedWhileUntrained = blobs.length === 0 && /not been trained on your keys/.test($('#toast').textContent) ? 'refused' : 'NOT REFUSED';
+        r.verdictBefore = $('.keyer .verdict')?.textContent;
+        [...document.querySelectorAll('.keyer .btn')].find((b) => /Key situations/.test(b.textContent)).click();
+        const facts = () => [...document.querySelectorAll('#sheet .facts li')].map((x) => x.textContent).join(', ');
+        const rule = (t) => {   // opinion above a half goes left if across is past the middle, otherwise up; the rest go right or down
+          const [, across, , opinion] = /across ([\d.]+), down ([\d.]+), opinion ([\d.]+)/.exec(t);
+          return Number(opinion) > 0.5 ? (Number(across) > 0.5 ? 'left' : 'up') : (Number(across) > 0.5 ? 'right' : 'down');
+        };
+        let pressed = 0, last = '';
+        const verdict = () => document.querySelector('#sheetProgress .verdict');
+        const stopAt = Number(q.get('stop') || 0);
+        for (let i = 0; i < 400; i++) {
+          if (stopAt && pressed >= stopAt) return out({ ...r, stoppedAt: pressed });
+          let t = ''; for (let w = 0; w < 1200 && (!(t = facts()) || t === last); w++) await wait(50);
+          if (!t || t === last) { errors.push('no next situation after ' + pressed + ' keys'); break; }
+          if (verdict()?.classList.contains('ok')) break;
+          const want = rule(t);
+          [...document.querySelectorAll('#sheet .moves button')].find((b) => b.querySelector('b').textContent === want).click();
+          pressed++; last = t;
+          await wait(30);
+        }
+        for (let w = 0; w < 600 && !verdict()?.classList.contains('ok'); w++) await wait(100);   // a training that is still running
+        r.keysPressed = pressed; r.count = $('#sheetProgress .count')?.textContent; r.passed = verdict()?.classList.contains('ok') ? 'passed' : 'NOT PASSED: ' + verdict()?.textContent;
+        r.bars = [...document.querySelectorAll('#sheetProgress .bar b')].map((b) => b.textContent);
+        closeHow(); $('.close')?.click(); await wait(300);
+        $('#pageBtn').click(); await wait(2500); $('#codeBtn').click(); await wait(300);
+        r.exportedAfter = blobs.length === 2 ? 'exported' : 'NOT EXPORTED: ' + blobs.length;
+        [...document.querySelectorAll('.keyer .btn')].find((b) => /Compare runs/.test(b.textContent)).click();
+        for (let w = 0; w < 1200 && !document.getElementById('compareTrained'); w++) await wait(100);
+        r.untrainedMoved = Number(document.getElementById('compareUntrained')?.dataset.value); r.trainedMoved = Number(document.getElementById('compareTrained')?.dataset.value);
+        r.differ = Math.abs(r.trainedMoved - r.untrainedMoved) >= 1 ? 'differ' : 'SAME';
+        if (q.get('hold')) return out({ ...r, held: true });
+        if (q.get('panel')) { $('.close')?.click(); document.querySelector('.keyer').scrollIntoView({ block: 'center' }); await wait(300); return out({ ...r, panel: true }); }
+        $('.close')?.click(); await wait(300);
+        const page = await blobs[0].text(), code = await blobs[1].text();
+        for (const b of document.querySelectorAll('#tabs button')) if (b.dataset.tab === 'json') b.click();
+        for (const [id, t] of [['page', page], ['code', code], ['json', $('#modelText').textContent]]) { const ta = document.createElement('textarea'); ta.id = 'out-' + id; ta.value = t; document.body.append(ta); }
+        r.page = page.length; r.code = code.length;
+        return out(r);
+      }
       if (mode === 'saved') {   // the exported page, run from disk
         const stage = $('#stage'); const hist = [hash(stage.toDataURL())];
         $('#play').click();

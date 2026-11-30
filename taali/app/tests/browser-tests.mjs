@@ -1,5 +1,5 @@
 // Browser checks, one headless Chrome at a time, driven over the DevTools protocol (ws is borrowed from the AgentJS clone).
-// Usage: node browser-tests.mjs drag | exemplars | io | export | saved | shots
+// Usage: node browser-tests.mjs drag | exemplars | io | export | keying | saved | shots
 // inject.js is added to each page before it loads and writes its findings into the title. Console errors and exceptions are
 // also collected here, independently of the page. Memory in use is read first: Chrome waits while more than 60% is used.
 import { createRequire } from 'node:module';
@@ -76,11 +76,18 @@ const mode = process.argv[2];
 if (mode === 'drag') await page(BASE + '?test=drag', {}, async (p) => show('drag', await p.finding(), p.logs));
 if (mode === 'exemplars') for (const s of SLUGS) await page(`${BASE}?test=exemplar#${s}`, {}, async (p) => show(s, await p.finding(), p.logs));
 if (mode === 'io') await page(BASE + '?test=io#grid', {}, async (p) => { const o = await p.finding(); show('io', o, p.logs); });
-if (mode === 'export') for (const s of SLUGS) await page(`${BASE}?test=export#${s}`, {}, async (p) => {
+if (mode === 'export') for (const s of SLUGS.filter((x) => x !== 'nsmnum')) await page(`${BASE}?test=export#${s}`, {}, async (p) => {
   const o = await p.finding();
   for (const k of ['page', 'code']) fs.writeFileSync(path.join(OUT, k === 'page' ? `${s}.html` : `${s}.model.js`), await p.evaluate(`document.getElementById('out-${k}').value`));
   show(s, o, p.logs);
 });
+if (mode === 'keying') await page(`${BASE}?test=keying#nsmnum`, {}, async (p) => {
+  const o = await p.finding(300);
+  for (const [k, file] of [['page', 'nsmnum-trained.html'], ['code', 'nsmnum-trained.model.js'], ['json', 'nsmnum-trained.json']]) fs.writeFileSync(path.join(OUT, file), await p.evaluate(`document.getElementById('out-${k}')?.value || ''`));
+  show('keying', o, p.logs);
+});
+if (mode === 'keyshots') for (const [q, name] of [['stop=9', 'sheet'], ['hold=1', 'compare'], ['panel=1', 'panel']]) for (const [w, h, tag, mobile] of [[1600, 1000, '1600x1000', false], [400, 860, '400x860', true]])
+  await page(`${BASE}?test=keying&${q}#nsmnum`, { width: w, height: h, mobile }, async (p) => { const o = await p.finding(300); await wait(1200); await p.shot(path.join(SHOTS, `key-${name}-${tag}.png`)); show(`${name} ${tag}`, o, p.logs); });
 if (mode === 'saved') for (const s of (process.argv[3] ? [process.argv[3]] : SLUGS)) await page(pathToFileURL(path.join(OUT, `${s}.html`)).href + '?test=saved', {}, async (p) => show(s + ' (file://)', await p.finding(), p.logs));
 if (mode === 'shots') for (const s of SLUGS) for (const [w, h, tag, mobile] of [[1600, 1000, '1600x1000', false], [400, 860, '400x860', true]]) {
   await page(`${BASE}?test=exemplar#${s}`, { width: w, height: h, mobile }, async (p) => { const o = await p.finding(); await p.shot(path.join(SHOTS, `${s}-${tag}.png`)); show(`${s} ${tag}`, { frames: o.frames, problem: o.problem }, p.logs); });

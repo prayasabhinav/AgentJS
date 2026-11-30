@@ -28,6 +28,8 @@ export function generateCode(config, how = 'module') {
   const has = (el) => rules.some((r) => r.element === el);
   const tooFew = has('too few like me, so I move'), copy = has('copy the majority'), halfway = has('meet halfway'), pass = has('pass it on');
   const rest = has('rest when tired'), small = has('a small model chooses');
+  const trainedOn = small ? rules.find((r) => r.element === 'a small model chooses') : null;   // its weights, when keys have trained it
+  const weighted = Boolean(trainedOn?.weights);
   const moves = config.moving ?? {};
   const moverOf = (k) => moves[k]?.element;
   const usesMover = (el) => kindNames.some((k) => moverOf(k) === el);
@@ -58,6 +60,7 @@ export function generateCode(config, how = 'module') {
       '// and after each step() read state() to draw the agents. AgentJS is the code library that does the heavy lifting;',
       '// load it with "npm install @prayas_abhinav/agentjs-core", or from a pinned address such as',
       '// https://cdn.jsdelivr.net/npm/@prayas_abhinav/agentjs-core@__AGENTJS__/dist/index.es.js.',   // the build writes in the version taali ships with
+      ...(weighted ? ['// This trained model uses TensorFlowChooser.setWeights and a seeded TensorFlowChooser.create, which AgentJS has after 1.3.0; the saved web page has its own copy of the library and needs neither.'] : []),
       '', 'import { ' + names.join(', ') + " } from '@prayas_abhinav/agentjs-core';", '');
   } else {
     add('// ' + (config.name || 'A model') + ': an agent-based model written out as plain code, from the blocks you chose.',
@@ -84,6 +87,20 @@ export function generateCode(config, how = 'module') {
   if (noticing === 'anyone within a distance') add('', '// NOTICING: anyone within a distance. (block: anyone within a distance)', '// DISTANCE is how far away an agent can see others. Raise it and every agent has more neighbours.', 'const DISTANCE = ' + num(config.noticing.distance, 30) + ';');
   if (seeded) add('', '// CHANCE: the same each run. (block: the same each run)', '// SEED is the number every random choice starts from. The same number gives the same run each time; change it for a different run.', 'const SEED = ' + num(config.chance.seed, 1) + ';');
   if (ending?.element === 'stops after a number of steps') add('', '// ENDING: stops after a number of steps. (block: stops after a number of steps)', '// LAST_STEP is how many steps the model runs before it stops by itself. Raise it for a longer run.', 'const LAST_STEP = ' + num(ending.steps, 100) + ';');
+  if (weighted) {
+    const words = ['up', 'down', 'left', 'right'];
+    const scores = trainedOn.measured;
+    add('', '// RULE: a small model chooses, trained. (block: a small model chooses)',
+      '// WEIGHTS are what the small model learned from the keys below and nothing else: a kernel and a bias for each of its two layers.',
+      '// They are saved to five places, and the model reads four numbers (across, down, opinion, the share of its neighbours like it) and answers only with a place in the list of moves, or none.',
+      ...(scores ? ['// Measured on keys held out of training: it agreed with ' + Math.round(scores.trained * 100) + '% of them; always answering the commonest key would agree with ' + Math.round(scores.majority * 100) + '%, and an untrained model with ' + Math.round(scores.untrained * 100) + '%.'] : []),
+      'const WEIGHTS = ' + JSON.stringify(trainedOn.weights) + ';',
+      '//', '// KEYS: the situations the keys were given for, and the key for each (' + (trainedOn.keys ?? []).length + ' in all). Nothing here is read when the model runs; it says what the weights rest on.');
+    for (const k of trainedOn.keys ?? []) {
+      const [across, down, opinion, like] = k.features;
+      add('//   across ' + across.toFixed(2) + ', down ' + down.toFixed(2) + ', opinion ' + opinion.toFixed(2) + ', share of neighbours like me ' + like.toFixed(2) + ' -> ' + (k.key === 0 ? 'none' : words[k.key - 1]));
+    }
+  }
   add('', '// between(low, high) gives a random number from low to high. It is used to give each agent its own opinion and energy.', 'const between = (low, high) => low + random() * (high - low);', '');
 
   // ---- the agent ----------------------------------------------------------------------------------------------------
@@ -157,12 +174,13 @@ export function generateCode(config, how = 'module') {
   if (rest) add('  // RULE: rest when tired. Give every agent its own behaviour tree (set out below).', '  for (const m of members) m.tree = makeTree(m);');
   if (small) {
     const mr = rule('a small model chooses');
-    add('  // RULE: a small model chooses. (block: a small model chooses) It is untrained, so its answers come from random weights and mean nothing.',
-      '  // A real one is trained on your own keys. It answers only with a place in this list, or none, and the code below makes the move.',
+    add('  // RULE: a small model chooses. (block: a small model chooses) ' + (weighted ? 'It was trained on keys a person gave, and its WEIGHTS are above.' : 'It is untrained, so its answers come from seeded weights and mean nothing.'),
+      '  // ' + (weighted ? 'It' : 'A real one is trained on your own keys. It') + ' answers only with a place in this list, or none, and the code below makes the move.',
       '  const rows = [];', '  const covered = new Set();');
     const cov = [...new Set(mr.flatMap((r) => (r.kinds ?? kindNames).map(idx)))];
     add('  for (const kindIndex of ' + JSON.stringify(cov) + ') {', '    covered.add(kindIndex);',
-      '    const chooser = new TensorFlowChooser(TensorFlowChooser.create(4, CHOICES.length),', '      (state) => [state.properties.px ?? 0, state.properties.py ?? 0, state.properties.opinion ?? 0, state.properties.like ?? 0], ' + num(mr[0].threshold, 0) + ');',
+      '    const chooser = new TensorFlowChooser(TensorFlowChooser.create(4, CHOICES.length, 1),', '      (state) => [state.properties.px ?? 0, state.properties.py ?? 0, state.properties.opinion ?? 0, state.properties.like ?? 0], ' + num(mr[0].threshold, 0) + ');',
+      ...(weighted ? ['    chooser.setWeights(WEIGHTS);'] : []),
       '    rows.push({ kind: KINDS[kindIndex].name, model: chooser, actions: CHOICES, none: WAIT });', '  }',
       '  twins = new Map();', '  for (const m of members) if (covered.has(m.kindIndex)) twins.set(m, new Twin(m.id + \'-twin\', { kind: m.kind }));',
       '  ready = new NSMnumTable(rows).assign([...twins.values()]);');

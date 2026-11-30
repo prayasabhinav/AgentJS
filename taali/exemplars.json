@@ -280,7 +280,7 @@
   "slug": "nsmnum",
   "name": "a small model",
   "from": "docs example: NSMnum with untrained choosers",
-  "note": "A small model picks each agent's move from a list written in advance (up, down, left, right), or none, and code makes the move. This one is untrained: its answers come from random weights and mean nothing. A real one is trained on your own keys.",
+  "note": "A small model picks each agent's move from a list written in advance (up, down, left, right), or none, and code makes the move. This one starts untrained, so its answers mean nothing. Press “Key situations” under its numbers and key situations from this model; it is trained on your keys alone, and the model can be exported only once it agrees with them clearly more than chance.",
   "config": {
    "name": "a small model",
    "space": {

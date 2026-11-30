@@ -29,7 +29,12 @@ for (const ex of examples) {
     const i = a.findIndex((x, k) => x !== b[k]);
     if (i >= 0) { same = false; firstDiff = `step ${i + 1}: ${a[i].slice(0, 200)} vs ${b[i].slice(0, 200)}`; }
   }
-  if (tfModel) { for (let i = 0; i < 10; i++) await gen.step(); same = gen.metrics().step === 10 && gen.metrics().population === 60; firstDiff = 'small model: ran 10 steps, population kept'; }
+  if (tfModel) {   // untrained, its seeded weights are the same in both: every step's numbers must match
+    const ref = runModel(config); const a = [], b = [];
+    for (let i = 0; i < 20; i++) { await ref.step(); a.push(snap(ref)); }
+    gen.reset(); for (let i = 0; i < 20; i++) { await gen.step(); b.push(snap(gen)); }
+    same = a.every((x, k) => x === b[k]); firstDiff = 'small model, untrained: metrics and state equal at every one of 20 steps';
+  }
   console.log(`${same ? 'ok  ' : 'DIFF'} ${ex.slug}: ${firstDiff || 'metrics and state equal at every one of 50 steps'}`);
   if (!same) bad++;
 }

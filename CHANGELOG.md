@@ -1,5 +1,13 @@
 # AgentJS Framework Development Changelog
 
+## Unreleased: keying inside taali, and a small model that cannot be exported until its keys have trained it
+
+- **taali 0.3.0 trains a small model on the student's own keys, inside the page.** A rule of *a small model chooses* shows a Key step: situations taken from the student's own running model, each in plain words (across, down, opinion, energy, how many neighbours are like it), with a button for each move, one for none and one for skip; nothing is typed, and the number keys work too. The sheet shows no model's answer. The keys are kept in the rule's config, so Save file and Open file carry them in JSON and in YAML; the latest key for a situation wins, and a key can be changed or deleted. After every five new keys the chooser is trained in the browser on the keys alone, from a fixed seed, and measured on keys held out of training (5-fold).
+- **The gate.** Export as a web page or as `model.js` opens only when there are at least 30 keys, at least 5 for each of the four moves, and the held-out agreement is at least 20 points above both always answering the most common key and an untrained chooser. The four numbers are `GATE` in `taali/app/keying.js`, written there as a proposal for Prayas to set. The passing model is marked `trained`, with its weights (and the keys and what was measured) stored in the model; change a key and it must pass again. The exported page and code embed the weights, with the keys as a comment block, and still depend on neither taali nor `runModel`. *Compare runs* runs the same model from one seed with the untrained and with the trained chooser, side by side, and shows how many agents move in a step in each.
+- **Library: a chooser can be trained, saved and put back.** `TensorFlowChooser.create(inputs, actions, seed?)` makes the same starting weights from the same seed; `train(rows, actions, epochs, seed?)` with a seed gives the same weights from the same rows; `getWeights()` and `setWeights(weights)` save and restore a chooser as plain numbers; `answers(features)` gives the place each row would be answered with; `UNTRAINED_SEED` is the seed of every untrained chooser `runModel` makes, so an untrained small model now answers the same each time. `create` now trains with Adam at 0.01 (it was 0.001, which learned too slowly from a few dozen keys). A rule in a `runModel` config may carry `weights`, and the handle has `situations()`, which says what a small model reads for each agent it covers. 
+- `taali/app/tests/export-checks.mjs` no longer passes a model whose numbers never change (it counted the step number, which always does), and checks the trained small model's exported code against `runModel` from one seed. `codegen-equals-runmodel.mjs` now compares the untrained small model at every step instead of only its population.
+- Not in a release yet: a `model.js` for a trained model uses `setWeights` and a seeded `create`, which are after 1.3.0 on npm. The saved web page carries its own copy of the library and does not need them.
+
 ## 1.3.0 — taali comes with AgentJS (30 November 2026)
 
 - **taali**, the builder for making an agent-based model with no code, is now in this repository (`taali/`) and in the npm package. `npx -p @prayas_abhinav/agentjs-core taali` serves it on your own computer and opens it in the browser, with no network; it runs the library it is packed with. The agent-based model (ABM) syntax its slots come from is `taali/abm-syntax.json`.
@@ -22,7 +30,7 @@ Written for taali, a builder in which a student who does not code makes an agent
 
 ### Known limits
 
-- *A small model chooses* in `runModel` makes an untrained `TensorFlowChooser`: its answers come from random weights (TensorFlow.js's, not the seed's) and mean nothing. A real one is trained on the keys of the person it works for.
+- *A small model chooses* in `runModel` makes an untrained `TensorFlowChooser`: its answers come from random weights (TensorFlow.js's, not the seed's, until the Unreleased change above) and mean nothing. A real one is trained on the keys of the person it works for.
 - On a grid, `Grid2D` finds no neighbours across the border, so `runModel` finds cells itself to make *wrap round* work there.
 
 ## 1.1.1 — documentation site, corrected docs and the new package name (30 November 2026)

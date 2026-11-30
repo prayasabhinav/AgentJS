@@ -1,12 +1,15 @@
 // taali: a builder for agent-based models. Blocks are dragged onto slots; the model runs beside them with AgentJS's runModel.
 // Rebuilt from ungli's structure (blocks, slots, dropOn, touch drag, a stored list, How it works, exemplars, #slug addresses).
 // A model is one plain object, the config runModel reads. The YAML, the JSON, the code and the running model all come from it.
-import { runModel } from './lib/agentjs.es.js';
+import * as lib from './lib/agentjs.es.js';
+import { GATE, ACTIONS, latestKeys, keyCounts, decide, trainAndCheck, applyResult, withKeys, passes, sheetItems, compareRuns } from './keying.js';
 import { generateCode } from './codegen.js';
 import { drawPicture, drawLines, KIND_NAMES, KIND_COLOURS } from './drawing.js';
-// An untrained small model is not exported: its answers come from random weights (Prayas, 30 November 2026: "dysfunctional nsmnum projects should not be exportable").
-const untrainedSmall = () => (cfg().rule || []).some((r) => r.element === 'a small model chooses' && !r.trained);
-const UNTRAINED = 'This model has a small model that is not trained on your keys, so its answers mean nothing. It cannot be exported as a web page or as code until it is.';
+const { runModel } = lib;
+// A small model that the student's keys have not trained, past the gate in keying.js, is not exported (Prayas, 30 November 2026: "dysfunctional nsmnum projects should not be exportable").
+const smallRule = () => (cfg().rule || []).find((r) => r.element === 'a small model chooses');
+const untrainedSmall = () => { const r = smallRule(); return Boolean(r) && !passes(r); };
+const UNTRAINED = 'Not exported yet: the small model has not been trained on your keys. Press “Key situations” under its numbers and key until it says Passed.';
 
 const SYN = JSON.parse(document.getElementById('syntax-data').textContent);
 const EXEMPLARS = JSON.parse(document.getElementById('exemplars-data').textContent);
@@ -261,7 +264,7 @@ function numbers() {
     for (const p of params('rule', r.element)) g.append(slider(p.label, r[p.k], p.min, p.max, p.step, set(r, p.k), p.fmt));
     if (r.element === 'pass it on') g.append(pick('the kind that spreads', r.spreads, kindsOf().map((k) => [k.name, k.name]), (v) => { r.spreads = v; sync(); }));
     if (kindsOf().length > 1) g.append(pick('applies to', (r.kinds || [])[0] || '', [['', 'every kind'], ...kindsOf().map((k) => [k.name, k.name])], (v) => { if (v) r.kinds = [v]; else delete r.kinds; sync(); }));
-    if (r.element === 'a small model chooses') g.append(el('p', 'warnnote', 'This small model is untrained. Its answers come from random weights and mean nothing. A real one is trained on your own keys, and then answers only from its list: up, down, left, right, or none.'));
+    if (r.element === 'a small model chooses') g.append(keyer());
   }
   if (!root.children.length) root.append(el('p', 'quiet', 'The sliders for the blocks you place appear here.'));
 }
@@ -370,11 +373,186 @@ function charts() {
   if (lg && lg.dataset.names !== names.join()) { lg.dataset.names = names.join(); lg.replaceChildren(...names.map((n, i) => { const s = el('span'); s.style.setProperty('--c', KIND_COLOURS[i]); s.textContent = n; return s; })); }
 }
 
+// ---------- keying: situations from the student's own model, keyed by pressing buttons, nothing typed ----------
+// The keys live in the small model's rule (keys, and once trained, weights), so Save file and Open file carry them.
+let check = null, checking = false, trainToken = 0, trainedCount = 0, queue = [], skipped = new Set(), shown = 0, sheetSeed = 1;
+const sig = (keys) => JSON.stringify(keys.map((k) => [k.id, k.key]));
+const keysNow = () => latestKeys(smallRule()?.keys);
+const fresh = () => check && check.sig === sig(keysNow());   // the check was made on exactly these keys
+function setSmall(next) { const rules = cfg().rule; rules[rules.findIndex((r) => r.element === 'a small model chooses')] = next; }
+function resetKeying() {
+  check = null; checking = false; ++trainToken; trainedCount = 0; queue = []; skipped = new Set(); shown = 0; sheetSeed = 1;
+  const r = smallRule();
+  if (r && passes(r)) { const keys = latestKeys(r.keys); check = { sig: sig(keys), scores: r.measured, counts: keyCounts(keys), gate: decide(keyCounts(keys), r.measured) }; trainedCount = keys.length; }
+  else if (r && keysNow().length >= GATE.minKeys) retrain();
+}
+// Keys changed: save them, and train again after every few new keys, or at once when a key was changed or deleted.
+function keysChanged(edited) {
+  keep(); numbers(); showModel(); refreshSheet();
+  if (edited || keysNow().length - trainedCount >= 5) retrain();
+}
+async function retrain() {
+  const mine = ++trainToken, before = smallRule()?.trainedOn;
+  if (!smallRule()) return;
+  const keys = keysNow(); trainedCount = keys.length; checking = true; numbers(); refreshSheet();
+  try {
+    await ensureTf();
+    const result = await trainAndCheck(keys, lib);
+    if (mine !== trainToken) return;
+    check = { ...result, sig: sig(keys) };
+    setSmall(applyResult(smallRule(), result));
+    keep();
+    if (smallRule().trainedOn !== before) schedule();   // trained, untrained or retrained: the run starts again with the model it now has
+  } catch (e) { if (mine === trainToken) toast('Training stopped: ' + e.message); }
+  if (mine === trainToken) { checking = false; numbers(); showModel(); refreshSheet(); }
+}
+const pc = (v) => Math.round(v * 100) + '%';
+// How far the keys have got, in plain words: the counts, and (once checked) agreement against the two baselines.
+function progress() {
+  const keys = keysNow(), counts = keyCounts(keys), now = fresh() ? check.scores : null, gate = decide(counts, now);
+  const box = el('div', 'progress');
+  box.append(el('p', 'count', keys.length + (keys.length === 1 ? ' key' : ' keys') + (gate.moreKeys ? ', ' + gate.moreKeys + ' more needed.' : '.') + ' At least ' + GATE.minKeys + ' are needed, and at least ' + GATE.minPerAction + ' for each move.'));
+  const acts = el('div', 'acts');
+  ACTIONS.forEach((a, i) => acts.append(el('span', 'act' + (gate.needPerAction[i] ? '' : ' done'), a + ' ' + counts.perAction[i] + (gate.needPerAction[i] ? ' of ' + GATE.minPerAction : ''))));
+  acts.append(el('span', 'act none', 'none ' + counts.none));
+  box.append(acts);
+  if (now) {
+    const bars = el('div', 'bars');
+    for (const [label, v, cls] of [['Your small model', now.trained, 'mine'], ['Commonest key', now.majority, 'base'], ['Untrained', now.untrained, 'base']]) {
+      const b = el('div', 'bar ' + cls), track = el('span', 'track'), fill = el('i'); fill.style.width = v * 100 + '%'; track.append(fill);
+      b.append(el('span', null, label), track, el('b', null, pc(v))); bars.append(b);
+    }
+    box.append(bars, el('p', 'quiet', 'How often each agrees with keys it was not trained on; “commonest key” always gives the key you gave most (' + now.folds + ' rounds, each time keeping a fifth of your keys out). Yours must be at least ' + Math.round(GATE.overMajority * 100) + ' points above both of the others.'));
+  }
+  const verdict = el('p', 'verdict');
+  if (checking) verdict.textContent = 'Checking against keys held out of training…';
+  else if (gate.passed) { verdict.classList.add('ok'); verdict.textContent = 'Passed. The small model agrees with your keys far more than chance, so this model can be exported.'; }
+  else if (!gate.enoughKeys || !gate.enoughPerAction) verdict.textContent = 'Not yet. Key ' + (gate.moreKeys ? gate.moreKeys + ' more situations' : 'the moves that are short') + ', and use every move.';
+  else if (now) verdict.textContent = 'Not yet. The small model does not agree with your keys enough above the others. Key more situations, and key alike situations alike.';
+  else verdict.textContent = 'Enough keys. The check runs after every five new keys, or press Check now.';
+  if (!gate.passed) verdict.classList.add('no');
+  box.append(verdict);
+  return box;
+}
+// The part of the right pane that belongs to the small model.
+function keyer() {
+  const box = el('div', 'keyer');
+  box.append(el('p', 'quiet', 'This small model learns only from your keys: situations taken from your own model, each keyed with the move you think it should make. Until it has been trained it cannot be exported.'), progress());
+  const bar = el('div', 'keybar');
+  bar.append(button('Key situations', 'btn go', showKeying), button('My keys (' + keysNow().length + ')', 'btn', showKeys));
+  if (keysNow().length >= GATE.minKeys) bar.append(button('Check now', 'btn', retrain));
+  if (passes(smallRule())) bar.append(button('Compare runs', 'btn', showCompare));
+  box.append(bar);
+  return box;
+}
+function addKey(item, key) {
+  const rule = smallRule(), old = keysNow(), edited = old.some((k) => k.id === item.id);
+  setSmall(withKeys(rule, [...old, { id: item.id, features: item.features, key, text: item.text }]));
+  keysChanged(edited);
+}
+function changeKey(id, key) { setSmall(withKeys(smallRule(), [...keysNow(), { ...keysNow().find((k) => k.id === id), key }])); keysChanged(true); }
+function deleteKey(id) { setSmall(withKeys(smallRule(), keysNow().filter((k) => k.id !== id))); keysChanged(true); }
+
+// The sheet: one situation at a time, blind and numbered, with a button for each move, none, and skip.
+async function nextItem() {
+  for (let tries = 0; tries < 6; tries++) {
+    const keyed = new Set(keysNow().map((k) => k.id));
+    queue = queue.filter((i) => !keyed.has(i.id) && !skipped.has(i.id));
+    if (queue.length) return queue[0];
+    await ensureTf(); setRunning(false);
+    queue = await sheetItems(runnable(), lib, { seed: sheetSeed++ });
+    schedule();   // taking situations restarted the library's seeded randomness; the shown run starts again
+  }
+  return null;
+}
+async function showKeying() {
+  if (missing().length) return toast('Finish the model first. Still to decide: ' + missing().join(', ') + '.');
+  dialog((box) => {
+    box.classList.add('key');
+    box.append(el('h2', null, 'Key situations'), el('p', null, 'Press the move this agent of your model should make. Keys 1 to 4 press the moves, 0 presses none, S skips.'));
+    const why = el('details', 'why'); why.append(el('summary', null, 'What is this?'), el('p', null, 'Each situation is one agent of your own model, as the small model reads it: where it is, its opinion, and how many neighbours are like it. The small model learns from your keys and from nothing else, and no model’s answer is shown here. Nothing is typed.'));
+    box.append(why);
+    const sheet = el('div', 'sheet'); sheet.id = 'sheet'; box.append(sheet);
+    const prog = el('div'); prog.id = 'sheetProgress'; box.append(prog);
+  });
+  await showItem();
+  refreshSheet();
+}
+async function showItem() {
+  const sheet = $('sheet'); if (!sheet) return;
+  sheet.replaceChildren(el('p', 'quiet', 'Taking situations from your model…'));
+  let item = null;
+  try { item = await nextItem(); } catch (e) { sheet.replaceChildren(el('p', 'warnnote', 'The situations could not be taken: ' + e.message)); return; }
+  if (!$('sheet')) return;
+  if (!item) return sheet.replaceChildren(el('p', 'quiet', 'No new situations came from this model. Change a number and try again.'));
+  shown++;
+  const facts = el('ul', 'facts');
+  for (const f of item.text.split(', ')) {
+    const [label, value] = f === 'no neighbours' ? ['neighbours', 'none'] : /^\d+ of \d+ /.test(f) ? [f.replace(/^\d+ of \d+ /, ''), f.match(/^\d+ of \d+/)[0]] : [f.split(' ')[0], f.slice(f.indexOf(' ') + 1)];
+    const li = el('li'); li.append(el('span', null, label), ' ', el('b', null, value)); facts.append(li);
+  }
+  const moves = el('div', 'moves');
+  const press = (label, key, hint, cls) => { const b = button('', 'btn ' + (cls || ''), async () => { key === 's' ? skipped.add(item.id) : addKey(item, key); await showItem(); refreshSheet(); }); b.append(el('b', null, label), el('small', null, hint)); return b; };
+  ACTIONS.forEach((a, i) => moves.append(press(a, i + 1, String(i + 1))));
+  moves.append(press('none', 0, '0'), press('skip', 's', 'S', 'q'));
+  sheet.replaceChildren(el('h3', null, 'Situation ' + shown + ' · ' + keysNow().length + ' of ' + GATE.minKeys + ' keys'), facts, el('p', 'quiet', 'Up, down, left and right are the moves on the picture.'), moves);
+}
+function refreshSheet() {
+  const p = $('sheetProgress'); if (p) p.replaceChildren(progress());
+  const list = $('keyList'); if (list) fillKeys(list);
+}
+function fillKeys(list) {
+  list.replaceChildren();
+  const keys = keysNow();
+  if (!keys.length) list.append(el('p', 'quiet', 'No keys yet.'));
+  keys.forEach((k, i) => {
+    const r = el('div', 'keyrow'); const s = el('select'); s.setAttribute('aria-label', 'key ' + (i + 1));
+    [...ACTIONS.map((a, n) => [n + 1, a]), [0, 'none']].forEach(([v, text]) => { const o = el('option', null, text); o.value = v; s.append(o); });
+    s.value = k.key; s.onchange = () => changeKey(k.id, Number(s.value));
+    let asked = false; const del = button('Delete', 'btn q', () => { if (!asked) { asked = true; del.textContent = 'Really delete?'; return; } deleteKey(k.id); });
+    r.append(el('span', 'n', String(i + 1)), el('span', 't', k.text || k.features.map((v) => v.toFixed(2)).join(', ')), s, del); list.append(r);
+  });
+}
+function showKeys() {
+  dialog((box) => {
+    box.append(el('h2', null, 'My keys'), el('p', null, 'Every key you have given, newest last. Change a key with its menu, or delete it. The small model is trained again afterwards, and nothing can be exported until it passes again.'));
+    const list = el('div', 'keylist'); list.id = 'keyList'; box.append(list); fillKeys(list);
+    const prog = el('div'); prog.id = 'sheetProgress'; box.append(prog); refreshSheet();
+  });
+}
+
+// ---------- the difference a person can see: the same model, untrained and trained, side by side ----------
+async function showCompare() {
+  if (!passes(smallRule())) return toast(UNTRAINED);
+  setRunning(false);
+  dialog((box) => {
+    box.classList.add('compare');
+    box.append(el('h2', null, 'Untrained and trained'), el('p', null, 'Your model run twice from the same starting point for 60 steps. The only difference is the small model: one never learned from your keys, one did.'));
+    const wrap = el('div', 'pair'); wrap.id = 'pair'; wrap.append(el('p', 'quiet', 'Running both…')); box.append(wrap);
+  });
+  try {
+    const { untrained, trained } = await compareRuns(runnable(), lib, 60);
+    const wrap = $('pair'); if (!wrap) return;
+    wrap.replaceChildren(); const pictures = el('div', 'pictures');
+    const byOpinion = (cfg().rule || []).some((r) => r.element === 'meet halfway');
+    for (const [name, id, r] of [['Not trained', 'compareUntrained', untrained], ['Trained on your keys', 'compareTrained', trained]]) {
+      const f = el('figure'), cv = el('canvas'), metric = el('p', 'metric'); metric.id = id; metric.dataset.value = r.moved;
+      metric.append(el('b', null, r.moved.toFixed(1)), ' agents moved in a step, on average'); f.append(el('figcaption', null, name), cv, metric); pictures.append(f);
+      requestAnimationFrame(() => { const [W, H] = sizeCanvas(cv); drawPicture(cv.getContext('2d'), W, H, r.state, { ...INK, byOpinion }); });
+    }
+    const gap = Math.abs(trained.moved - untrained.moved);
+    wrap.prepend(el('p', 'verdict ' + (gap >= 1 ? 'ok' : 'no'), gap >= 1 ? 'The two runs differ: with the same start, the trained model moves ' + trained.moved.toFixed(1) + ' agents a step and the untrained one ' + untrained.moved.toFixed(1) + '.' : 'On this measure the two runs barely differ.'));
+    wrap.append(pictures);
+  } catch (e) { const w = $('pair'); if (w) w.replaceChildren(el('p', 'warnnote', 'The runs could not be made: ' + e.message)); }
+  schedule();
+}
+
 // ---------- changes ----------
 function changed() { keep(); redraw(); schedule(); }
 function redraw() { slots(); numbers(); showModel(); $('title').textContent = modelName(); }
 function load(config, id) {
   doc = { id: id || blank().id, config: upgrade(config), at: '' };
+  resetKeying();
   redraw(); keep(); rebuild();
 }
 // Anything saved earlier, or from a file, is kept to the sections and elements the syntax has; nothing is refused for age.
@@ -444,7 +622,7 @@ button:hover{background:#e9e7e2}#status{font-family:Menlo,Consolas,monospace;fon
 <div id="charts"></div>
 </main>
 ${small ? '<script>\n' + tfText.replace(/<\/script/g, '<\\/script') + '\n</script>\n' : ''}<script type="module">
-${lib.replace(/<\/script/g, '<\\/script')}
+${small ? "await window.tf.setBackend('cpu'); await window.tf.ready();   // the same backend taali ran it on\n" : ''}${lib.replace(/<\/script/g, '<\\/script')}
 
 ${generateCode(c, 'page')}
 // ---- THE PICTURE AND THE LOOP: not part of the model; they only read it ----
@@ -492,7 +670,7 @@ addEventListener('resize', show);
 }
 
 // ---------- dialogs ----------
-function dialog(fill) { const box = $('box'); box.className = 'box'; box.replaceChildren(button('Close', 'btn q close', close)); fill(box); $('veil').hidden = false; }
+function dialog(fill) { $('toast').hidden = true; const box = $('box'); box.className = 'box'; box.replaceChildren(button('Close', 'btn q close', close)); fill(box); $('veil').hidden = false; }
 function close() { $('veil').hidden = true; }
 const openExemplar = (x) => load(copy(x.config));
 function showExemplars() {
@@ -538,12 +716,12 @@ function showHow() {
      [DRAW.save, 'The model is written beside the blocks as YAML, JSON and plain AgentJS code, with notes in plain words. Save the file to open it again, or save a web page that runs offline on its own, or the code as model.js. None of it needs taali.']]
       .forEach(([svg, t], i) => { const li = el('li'); li.innerHTML = svg; li.append(el('span', 'n', String(i + 1).padStart(2, '0')), el('p', null, t)); steps.append(li); });
     box.append(steps);
-    box.append(el('p', null, 'A rule of “a small model chooses” makes a small model that has not been trained. Its answers come from random weights and mean nothing. A real one is trained on your own keys.'));
+    box.append(el('p', null, 'A rule of “a small model chooses” starts untrained, and its answers mean nothing. Under its numbers, “Key situations” shows you situations taken from your own model, one at a time. You press the move you think each should make (up, down, left, right or none), and the small model is trained on your keys alone, in this page. A model with a small model in it can be saved as a web page or as code only once you have keyed at least ' + GATE.minKeys + ' situations, at least ' + GATE.minPerAction + ' for each move, and the small model agrees with keys it was not trained on clearly more than chance. “Compare runs” then shows the same model with and without what it learned. Change a key and it is trained again.'));
     box.append(el('p', null, 'Models stay in this browser; nothing is sent anywhere, and nothing is counted. The models run with AgentJS __AGENTJS__.'));
   });
 }
 let toastTimer;
-function toast(t) { const n = $('toast'); n.textContent = t; n.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.hidden = true; }, 3500); }
+function toast(t) { const n = $('toast'); n.textContent = t; n.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.hidden = true; }, Math.max(3500, t.length * 55)); }
 
 // ---------- wiring ----------
 $('howBtn').onclick = showHow;
@@ -571,7 +749,12 @@ $('play').onclick = () => { if (!model) return toast(problem ? 'This combination
 $('stepBtn').onclick = () => { if (!model) return toast(problem ? 'This combination cannot run yet.' : 'Finish the model first.'); setRunning(false); stepOnce(); };
 $('reset').onclick = () => { if (!model) return rebuild(); setRunning(false); model.reset(); series = { counts: [], mixed: [], spread: [] }; record(); status('Ready. Press Play, or Step.'); paint(); };
 $('veil').onclick = (e) => { if (e.target === $('veil')) close(); };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') close();
+  const open = !$('veil').hidden && $('sheet');
+  const press = open && !e.ctrlKey && !e.metaKey && !e.altKey && [...$('sheet').querySelectorAll('.moves button')].find((b) => b.querySelector('small')?.textContent.toLowerCase() === e.key.toLowerCase());
+  if (press) press.click();
+});
 addEventListener('resize', paint);
 blocks();
 requestAnimationFrame(loop);
