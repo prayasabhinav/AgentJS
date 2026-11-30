@@ -1,5 +1,10 @@
 # AgentJS Framework Development Changelog
 
+## 1.3.0 — taali comes with AgentJS (30 November 2026)
+
+- **taali**, the builder for making an agent-based model with no code, is now in this repository (`taali/`) and in the npm package. `npx -p @prayas_abhinav/agentjs-core taali` serves it on your own computer and opens it in the browser, with no network; it runs the library it is packed with. The agent-based model (ABM) syntax its slots come from is `taali/abm-syntax.json`.
+- `npm run build:taali` builds taali's page from the repository's own build of the library; publishing runs it after the tests.
+
 ## 1.2.1 — package description (30 November 2026)
 
 - The package's description on npm now says what AgentJS is: a TypeScript library for agent-based models (ABM), in the browser or Node.js, with live examples and a builder, taali, that makes a model from blocks with no code. No change to the library's code.

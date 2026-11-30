@@ -88,6 +88,16 @@ console.log(`after ${scheduler.getCurrentStep()} steps, ${away.length} of ${spac
 
 The same model, drawn with p5.js, is the first of the [live examples](https://prayasabhinav.github.io/AgentJS/).
 
+## 🧩 taali: making a model with no code
+
+taali is the builder that comes with AgentJS, for people who do not write code. You drag one block into each of eleven slots (the space, its edges, the kinds of agent, whom each one notices, how it moves, how agents are linked, the rule, the order of turns, what you watch, when it stops, and whether a run can be repeated exactly), set the numbers with sliders, and watch the model run. It saves the model as JSON or YAML, as a web page that runs offline, or as plain AgentJS JavaScript with a note on every part saying which block it came from.
+
+- Online: https://taali.syntax.prayasabhinav.net
+- On your own computer, with no network, from this package: `npx -p @prayas_abhinav/agentjs-core taali`
+- Its source is in `taali/` in this repository; the eleven slots are the agent-based model (ABM) syntax, `taali/abm-syntax.json`, also shown at https://syntax.prayasabhinav.net/agent-based-model/
+
+The name is from *taali ek haath se nahi bajti*, a clap does not ring from one hand.
+
 ## 📚 Use Cases
 
 ### Educational Simulations

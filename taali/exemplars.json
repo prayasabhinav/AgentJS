@@ -1,0 +1,348 @@
+[
+ {
+  "slug": "walkers",
+  "name": "walkers",
+  "from": "docs example: walkers in a continuous space",
+  "note": "One kind of point wanders over a space whose edges join up and notices who is near. Each walker also rests when its energy runs low, which is the rule this builder asks for; the docs example had none.",
+  "config": {
+   "name": "walkers",
+   "space": {
+    "element": "an open plane",
+    "width": 600,
+    "height": 400
+   },
+   "edges": {
+    "element": "wrap round"
+   },
+   "kinds of agent": {
+    "element": "one kind",
+    "kinds": [
+     {
+      "name": "teal",
+      "count": 140,
+      "opinion": [
+       0,
+       1
+      ],
+      "energy": [
+       40,
+       100
+      ]
+     }
+    ]
+   },
+   "noticing": {
+    "element": "anyone within a distance",
+    "distance": 32
+   },
+   "moving": {
+    "teal": {
+     "element": "wanders",
+     "strength": 0.35,
+     "speed": 1.4
+    }
+   },
+   "rule": [
+    {
+     "element": "rest when tired",
+     "tired": 15,
+     "rested": 50,
+     "recovery": 1.5,
+     "spend": 0.08
+    }
+   ],
+   "turns": {
+    "element": "one by one, in a new random order each step"
+   },
+   "watching": [
+    {
+     "element": "the picture"
+    },
+    {
+     "element": "a count of each kind over time"
+    }
+   ],
+   "chance": {
+    "element": "different each run"
+   }
+  }
+ },
+ {
+  "slug": "grid",
+  "name": "two kinds on a grid",
+  "from": "docs example: two kinds on a grid",
+  "note": "Two kinds on a grid. Each moves to an empty cell when too few of its neighbours are its own kind. Nobody asks for clusters, yet clusters form.",
+  "config": {
+   "name": "two kinds on a grid",
+   "space": {
+    "element": "a grid of cells",
+    "width": 30,
+    "height": 30
+   },
+   "edges": {
+    "element": "bounce back"
+   },
+   "kinds of agent": {
+    "element": "two kinds",
+    "kinds": [
+     {
+      "name": "teal",
+      "count": 369,
+      "opinion": [
+       0,
+       1
+      ],
+      "energy": [
+       50,
+       100
+      ]
+     },
+     {
+      "name": "plum",
+      "count": 369,
+      "opinion": [
+       0,
+       1
+      ],
+      "energy": [
+       50,
+       100
+      ]
+     }
+    ]
+   },
+   "noticing": {
+    "element": "the eight cells around"
+   },
+   "moving": {
+    "teal": {
+     "element": "moves to an empty cell when unhappy"
+    },
+    "plum": {
+     "element": "moves to an empty cell when unhappy"
+    }
+   },
+   "rule": [
+    {
+     "element": "too few like me, so I move",
+     "threshold": 0.4
+    }
+   ],
+   "turns": {
+    "element": "one by one, in a new random order each step"
+   },
+   "watching": [
+    {
+     "element": "the picture"
+    },
+    {
+     "element": "how mixed the neighbourhoods are"
+    }
+   ],
+   "ending": {
+    "element": "stops when nothing changes"
+   },
+   "chance": {
+    "element": "different each run"
+   }
+  }
+ },
+ {
+  "slug": "network",
+  "name": "opinions over connections",
+  "from": "docs example: opinions along connections",
+  "note": "Forty points on a ring, each linked to the two on either side, a few links rewired to anywhere. Each moves its opinion halfway towards neighbours whose opinion is near its own.",
+  "config": {
+   "name": "opinions over connections",
+   "space": {
+    "element": "connections only"
+   },
+   "kinds of agent": {
+    "element": "one kind",
+    "kinds": [
+     {
+      "name": "teal",
+      "count": 40,
+      "opinion": [
+       0,
+       1
+      ],
+      "energy": [
+       50,
+       100
+      ]
+     }
+    ]
+   },
+   "noticing": {
+    "element": "those it is connected to"
+   },
+   "connections": {
+    "element": "a ring",
+    "reach": 2,
+    "shortcuts": 0.1
+   },
+   "rule": [
+    {
+     "element": "meet halfway",
+     "tolerance": 0.3,
+     "pull": 0.5
+    }
+   ],
+   "turns": {
+    "element": "one by one, in a new random order each step"
+   },
+   "watching": [
+    {
+     "element": "the picture"
+    },
+    {
+     "element": "how far opinions are spread"
+    }
+   ],
+   "chance": {
+    "element": "different each run"
+   }
+  }
+ },
+ {
+  "slug": "behaviour-tree",
+  "name": "a behaviour tree",
+  "from": "docs example: points that choose with a behaviour tree",
+  "note": "Each point rests when tired, and otherwise heads for the middle if it is within reach, or wanders. A tree of conditions and actions decides, from left to right.",
+  "config": {
+   "name": "a behaviour tree",
+   "space": {
+    "element": "an open plane",
+    "width": 600,
+    "height": 400
+   },
+   "edges": {
+    "element": "wrap round"
+   },
+   "kinds of agent": {
+    "element": "one kind",
+    "kinds": [
+     {
+      "name": "teal",
+      "count": 90,
+      "opinion": [
+       0,
+       1
+      ],
+      "energy": [
+       30,
+       100
+      ]
+     }
+    ]
+   },
+   "noticing": {
+    "element": "anyone within a distance",
+    "distance": 40
+   },
+   "moving": {
+    "teal": {
+     "element": "goes towards a place",
+     "x": 0.5,
+     "y": 0.5,
+     "reach": 220,
+     "strength": 0.6,
+     "speed": 2.2
+    }
+   },
+   "rule": [
+    {
+     "element": "rest when tired",
+     "tired": 20,
+     "rested": 80,
+     "recovery": 1.5,
+     "spend": 0.45
+    }
+   ],
+   "turns": {
+    "element": "one by one, in a new random order each step"
+   },
+   "watching": [
+    {
+     "element": "the picture"
+    },
+    {
+     "element": "a count of each kind over time"
+    }
+   ],
+   "chance": {
+    "element": "different each run"
+   }
+  }
+ },
+ {
+  "slug": "nsmnum",
+  "name": "a small model",
+  "from": "docs example: NSMnum with untrained choosers",
+  "note": "A small model picks each agent's move from a list written in advance (up, down, left, right), or none, and code makes the move. This one is untrained: its answers come from random weights and mean nothing. A real one is trained on your own keys.",
+  "config": {
+   "name": "a small model",
+   "space": {
+    "element": "a grid of cells",
+    "width": 25,
+    "height": 25
+   },
+   "edges": {
+    "element": "wrap round"
+   },
+   "kinds of agent": {
+    "element": "two kinds",
+    "kinds": [
+     {
+      "name": "teal",
+      "count": 30,
+      "opinion": [
+       0,
+       1
+      ],
+      "energy": [
+       50,
+       100
+      ]
+     },
+     {
+      "name": "plum",
+      "count": 30,
+      "opinion": [
+       0,
+       1
+      ],
+      "energy": [
+       50,
+       100
+      ]
+     }
+    ]
+   },
+   "noticing": {
+    "element": "the eight cells around"
+   },
+   "rule": [
+    {
+     "element": "a small model chooses",
+     "threshold": 0
+    }
+   ],
+   "turns": {
+    "element": "one by one, in a new random order each step"
+   },
+   "watching": [
+    {
+     "element": "the picture"
+    },
+    {
+     "element": "a count of each kind over time"
+    }
+   ],
+   "chance": {
+    "element": "different each run"
+   }
+  }
+ }
+]

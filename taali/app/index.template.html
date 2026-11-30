@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>taali · a builder for agent-based models</title>
+<meta name="description" content="Make an agent-based model by dragging blocks: the space, the kinds of agent, who notices whom, the rules. Nobody types any code. Run it, watch it, and take it away as YAML, JSON, plain code or a web page.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="taali, a builder for agent-based models">
+<meta property="og:description" content="Make an agent-based model by dragging blocks. Nobody types any code.">
+<meta property="og:url" content="https://taali.syntax.prayasabhinav.net/">
+<meta property="og:image" content="https://taali.syntax.prayasabhinav.net/og.png?v={{VERSION}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="taali: its mark, a teal hand and a plum hand meeting, beside its name">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://taali.syntax.prayasabhinav.net/og.png?v={{VERSION}}">
+<link rel="canonical" href="https://taali.syntax.prayasabhinav.net/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css?v={{VERSION}}">
+<script type="importmap">{ "imports": { "@tensorflow/tfjs": "./lib/tf-shim.js" } }</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./" title="taali">{{MARK}}<b>taali</b></a>
+  <p class="lede">Make an agent-based model by dragging blocks. Nobody types any code.</p>
+  <nav>
+    <button id="howBtn" type="button">How it works</button>
+    <button id="exemplarsBtn" type="button">Exemplars</button>
+    <button id="mineBtn" type="button">My models</button>
+    <button id="newBtn" type="button">New model</button>
+    <button id="saveBtn" type="button" title="The model as JSON, a file taali can open again">Save file</button>
+    <button id="yamlBtn" type="button" title="The model as YAML">Save YAML</button>
+    <button id="openBtn" type="button" title="Open a saved JSON or YAML file">Open file</button>
+    <button id="specBtn" type="button" title="The model as a Markdown file to read or share">Spec</button>
+    <button id="pageBtn" type="button" title="One web page that runs the model on its own, offline">Web page</button>
+    <button id="codeBtn" type="button" title="The model as plain AgentJS code, model.js">model.js</button>
+    <input type="file" id="openFile" accept=".json,.yaml,.yml,application/json" hidden>
+  </nav>
+</header>
+<div class="app">
+  <aside class="blocks">
+    <h2>Blocks</h2>
+    <p>Drag a block onto its slot. Blocks are placed only by dragging; a click places nothing.</p>
+    <div id="parts"></div>
+  </aside>
+  <main class="task">
+    <h2 id="title">A new model</h2>
+    <div class="stagebox">
+      <canvas id="stage" aria-label="The model running"></canvas>
+      <div class="tools">
+        <button id="play" class="btn go" type="button">Play</button>
+        <button id="stepBtn" class="btn" type="button">Step</button>
+        <button id="reset" class="btn" type="button">Reset</button>
+        <span id="status" role="status">Drag blocks onto the slots, or open an exemplar.</span>
+      </div>
+    </div>
+    <div class="slots" id="slots"></div>
+  </main>
+  <aside class="reading">
+    <h2>Numbers</h2>
+    <div id="numbers"></div>
+    <h2 style="margin-top:16px">Watching</h2>
+    <div id="charts"></div>
+    <h2 style="margin-top:16px">The model</h2>
+    <p class="quiet">Read-only. It is written from the blocks; save it from the buttons at the top.</p>
+    <div id="tabs"><button type="button" data-tab="yaml" class="on">YAML</button><button type="button" data-tab="json">JSON</button><button type="button" data-tab="code">Code</button></div>
+    <pre id="modelText" tabindex="0">Nothing yet. Place a block.</pre>
+  </aside>
+</div>
+<footer>
+  <p>taali is built on <i>taali ek haath se nahi bajti</i>, a clap does not ring from one hand: nothing in a model on this screen comes from one agent alone.</p>
+  <p>Version {{VERSION}}. Models run with AgentJS {{AGENTJS}} and follow the agent-based model syntax on SYNTAX. A project of Prayas Abhinav. Models stay in this browser; nothing is sent anywhere, and nothing is counted.</p>
+</footer>
+<div class="veil" id="veil" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script type="application/json" id="syntax-data">{{SYNTAX}}</script>
+<script type="application/json" id="exemplars-data">{{EXEMPLARS}}</script>
+<script type="module" src="app.js?v={{VERSION}}"></script>
+</body>
+</html>
