@@ -1,6 +1,8 @@
 # AgentJS Framework Development Changelog
 
-## Unreleased — documentation site and corrected docs
+## 1.1.1 — documentation site, corrected docs and the new package name (30 November 2026)
+
+The first release published from GitHub Actions with npm trusted publishing (`.github/workflows/publish.yml`), with no npm token. No change to the library's code.
 
 ### Added
 
