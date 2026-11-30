@@ -2,6 +2,8 @@
  * Mathematical utility functions for AgentJS framework
  */
 
+import { random as seededRandom } from './Random';
+
 export class Vector2D {
   constructor(
     public x: number = 0,
@@ -144,21 +146,21 @@ export class MathUtils {
    * Generate random number between min and max
    */
   static random(min: number = 0, max: number = 1): number {
-    return min + Math.random() * (max - min);
+    return min + seededRandom() * (max - min);
   }
 
   /**
    * Generate random integer between min and max (inclusive)
    */
   static randomInt(min: number, max: number): number {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
+    return Math.floor(seededRandom() * (max - min + 1)) + min;
   }
 
   /**
    * Generate random boolean
    */
   static randomBoolean(probability: number = 0.5): boolean {
-    return Math.random() < probability;
+    return seededRandom() < probability;
   }
 
   /**
@@ -167,8 +169,8 @@ export class MathUtils {
   static randomNormal(mean: number = 0, stdDev: number = 1): number {
     let u = 0,
       v = 0;
-    while (u === 0) u = Math.random(); // Converting [0,1) to (0,1)
-    while (v === 0) v = Math.random();
+    while (u === 0) u = seededRandom(); // Converting [0,1) to (0,1)
+    while (v === 0) v = seededRandom();
 
     const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
     return z * stdDev + mean;
@@ -181,7 +183,7 @@ export class MathUtils {
     if (array.length === 0) {
       throw new Error('Cannot select from empty array');
     }
-    return array[Math.floor(Math.random() * array.length)]!;
+    return array[Math.floor(seededRandom() * array.length)]!;
   }
 
   /**
@@ -189,7 +191,7 @@ export class MathUtils {
    */
   static shuffle<T>(array: T[]): T[] {
     for (let i = array.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(seededRandom() * (i + 1));
       const temp = array[i]!;
       array[i] = array[j]!;
       array[j] = temp;
@@ -206,7 +208,7 @@ export class MathUtils {
     }
 
     const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
-    let random = Math.random() * totalWeight;
+    let random = seededRandom() * totalWeight;
 
     for (let i = 0; i < items.length; i++) {
       const weight = weights[i];
@@ -359,7 +361,7 @@ export class MathUtils {
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(
       /[xy]/g,
       function (c) {
-        const r = (Math.random() * 16) | 0;
+        const r = (seededRandom() * 16) | 0;
         const v = c === 'x' ? r : (r & 0x3) | 0x8;
         return v.toString(16);
       }

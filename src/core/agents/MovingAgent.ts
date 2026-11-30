@@ -2,6 +2,7 @@
  * MovingAgent - Agent with velocity and movement mechanics
  */
 
+import { random } from '../../utils/Random';
 import { BaseAgent } from './BaseAgent';
 import type { AgentId, Position, AgentProperties } from '../../types/core';
 
@@ -216,7 +217,7 @@ export class MovingAgent extends BaseAgent {
    * Apply random movement (wandering behavior)
    */
   wander(strength: number = 0.5): void {
-    const randomAngle = Math.random() * 2 * Math.PI;
+    const randomAngle = random() * 2 * Math.PI;
     const fx = Math.cos(randomAngle) * strength;
     const fy = Math.sin(randomAngle) * strength;
     this.addForce(fx, fy);

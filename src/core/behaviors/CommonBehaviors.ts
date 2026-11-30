@@ -2,6 +2,7 @@
  * CommonBehaviors - Reusable behavior tree nodes for agents
  */
 
+import { random } from '../../utils/Random';
 import {
   BehaviorNode,
   ActionNode,
@@ -60,8 +61,8 @@ export class MovementBehaviors {
       // Get or create wander target
       let wanderTarget = context.blackboard.get('wanderTarget');
       if (!wanderTarget) {
-        const angle = Math.random() * Math.PI * 2;
-        const distance = 5 + Math.random() * 10;
+        const angle = random() * Math.PI * 2;
+        const distance = 5 + random() * 10;
         wanderTarget = {
           x: agent.position.x + Math.cos(angle) * distance,
           y: agent.position.y + Math.sin(angle) * distance,

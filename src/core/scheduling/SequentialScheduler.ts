@@ -2,6 +2,7 @@
  * SequentialScheduler - Sequential activation order scheduler
  */
 
+import { random } from '../../utils/Random';
 import { Scheduler } from './Scheduler';
 import type { Agent } from '../agents/Agent';
 import type { AgentId } from '../../types/core';
@@ -285,7 +286,7 @@ export class SequentialScheduler extends Scheduler {
        * Random ordering (for sequential scheduler with random element)
        */
       byRandom: (): number => {
-        return Math.random() - 0.5;
+        return random() - 0.5;
       },
     };
   }

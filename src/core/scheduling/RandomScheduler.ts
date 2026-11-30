@@ -2,6 +2,7 @@
  * RandomScheduler - Random activation order scheduler
  */
 
+import { random } from '../../utils/Random';
 import { Scheduler } from './Scheduler';
 import type { Agent } from '../agents/Agent';
 
@@ -129,7 +130,7 @@ export class RandomScheduler extends Scheduler {
    */
   private seededRandom(): number {
     if (this.seed === undefined) {
-      return Math.random();
+      return random();
     }
 
     // LCG parameters (same as used in Numerical Recipes)

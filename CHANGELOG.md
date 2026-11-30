@@ -1,5 +1,21 @@
 # AgentJS Framework Development Changelog
 
+## 1.2.0 — models from plain objects, the rules a class meets first, and a seed (30 November 2026)
+
+Written for taali, a builder in which a student who does not code makes an agent-based model by dragging blocks. The new code is the sixteen elements of the agent-based model syntax that AgentJS did not have, and `runModel`, which builds a whole model from a plain object. Nothing that existed changed: every export and every earlier test stands.
+
+### Added
+
+- [x] **`runModel(config)`** (`src/model/runModel.ts`, documented in `docs/guide/config.html` and the README): builds the space, edges, kinds of agent, noticing, moving, connections, rules, turns, ending and chance from a plain JSON object whose keys are the syntax's element types, and returns a handle with `step()`, `reset()`, `state()`, `metrics()`, `neighbours(id)` and `dispose()`. A config that names an element the syntax does not have, or a combination that cannot work, is refused by name before anything runs. `MODEL_ELEMENTS` lists the elements.
+- [x] **Moving**: *moves to an empty cell when unhappy* and *keeps away from others*, on a grid and on a plane. **Connections**: *a ring* (with optional shortcuts), *at random* and *to the nearest*, on a `NetworkManager`. **Rules**: *too few like me, so I move* and *meet halfway* (moved out of the grid and network examples into the library), *copy the majority* and *pass it on*. **Turns**: *all at once*. **Watching**: the count of each kind, how mixed the neighbourhoods are, how far opinions are spread (`metrics()`). **Ending**: *stops after a number of steps* and *stops when nothing changes*. **Chance**: *the same each run*.
+- [x] **`src/utils/Random.ts`**: `seedRandom(seed)`, `random()` and `seededGenerator(seed)`, exported. After `seedRandom`, the random choices AgentJS makes itself (the order of a `RandomScheduler`, `MovingAgent.wander`, `CommonBehaviors`, `NetworkFormation`, `SocialInfluence`, `MathUtils`, the fallback step of `MLAgent`) come from one seeded generator; before it, they are `Math.random` as before. A scheduler given its own seed keeps its own generator.
+- [x] **`test-model.mjs`**, 62 checks, in `npm test`. The expectations were written before the code.
+
+### Known limits
+
+- *A small model chooses* in `runModel` makes an untrained `TensorFlowChooser`: its answers come from random weights (TensorFlow.js's, not the seed's) and mean nothing. A real one is trained on the keys of the person it works for.
+- On a grid, `Grid2D` finds no neighbours across the border, so `runModel` finds cells itself to make *wrap round* work there.
+
 ## 1.1.1 — documentation site, corrected docs and the new package name (30 November 2026)
 
 The first release published from GitHub Actions with npm trusted publishing (`.github/workflows/publish.yml`), with no npm token. No change to the library's code.

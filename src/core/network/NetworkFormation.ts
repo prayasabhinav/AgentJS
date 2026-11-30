@@ -2,6 +2,7 @@
  * NetworkFormation - Dynamic network formation system
  */
 
+import { random } from '../../utils/Random';
 import { EventEmitter } from 'eventemitter3';
 import type { Agent } from '../agents/Agent';
 import type { Environment } from '../environment/Environment';
@@ -169,7 +170,7 @@ export class NetworkFormation extends EventEmitter {
       }
 
       // Probabilistic connection formation
-      if (Math.random() < this.config.connectionProbability.proximity) {
+      if (random() < this.config.connectionProbability.proximity) {
         this.stats.proximityTriggers++;
 
         const connectionType = this.determineConnectionType(agent, nearbyAgent);
@@ -220,7 +221,7 @@ export class NetworkFormation extends EventEmitter {
     for (let i = 0; i < Math.min(3, candidates.length); i++) {
       const candidate = candidates[i]!;
 
-      if (Math.random() < this.config.connectionProbability.similarity) {
+      if (random() < this.config.connectionProbability.similarity) {
         this.stats.similarityTriggers++;
 
         const connectionType = this.determineConnectionType(
@@ -305,7 +306,7 @@ export class NetworkFormation extends EventEmitter {
         }
       } else if (counts.total >= 3) {
         // Form new connection after sufficient interactions
-        if (Math.random() < this.config.connectionProbability.interaction) {
+        if (random() < this.config.connectionProbability.interaction) {
           this.stats.interactionTriggers++;
 
           const connectionType =

@@ -1,4 +1,5 @@
 import { Agent } from '../core/agents/Agent';
+import { random } from '../utils/Random';
 import { AgentId, AgentProperties, Position } from '../types/core';
 import { MLBehaviorModel, MLAgentState, AgentAction, EnvironmentContext } from './interfaces';
 import { StateEncoder } from './StateEncoder';
@@ -143,7 +144,7 @@ export class MLAgent extends Agent {
     // The set fallback (an NSMnum row's "don't know" action), else a random step
     const fallbackAction: AgentAction = this.fallbackAction ?? {
       type: 'MOVE',
-      parameters: { dx: (Math.random() - 0.5) * 10, dy: (Math.random() - 0.5) * 10 },
+      parameters: { dx: (random() - 0.5) * 10, dy: (random() - 0.5) * 10 },
       confidence: 0.1
     };
     

@@ -313,6 +313,28 @@ On the sheet, actions are numbered from 1 and 0 means none; `readKeys` turns the
 
 `test-nsmnum.mjs` checks this behaviour against the built package; after `npm run build`, `npm test` runs it.
 
+### Models as plain objects
+
+`runModel(config)` builds a running agent-based model from a plain object, so a model can be written as JSON or YAML, or put together by a tool, without writing model code (since 1.2.0). The keys are the element types of the agent-based model syntax (space, edges, kinds of agent, noticing, moving, connections, rule, turns, watching, ending, chance), and each section's `element` names one of that type's elements, with the numbers it needs beside it.
+
+```javascript
+import { runModel } from '@prayas_abhinav/agentjs-core';
+
+const model = runModel({
+  space: { element: 'an open plane', width: 600, height: 400 },
+  edges: { element: 'wrap round' },
+  'kinds of agent': { element: 'one kind', kinds: [{ name: 'walker', count: 140 }] },
+  noticing: { element: 'anyone within a distance', distance: 32 },
+  moving: { walker: { element: 'wanders' } },
+  rule: [],
+  chance: { element: 'the same each run', seed: 1 },
+});
+for (let i = 0; i < 50; i++) model.step();
+console.log(model.metrics(), model.state().agents.length);
+```
+
+The handle has `step()`, `reset()`, `state()`, `metrics()` and `neighbours(id)`. The elements, their numbers and their defaults are in [docs/guide/config.html](docs/guide/config.html). A config that names something the syntax does not have, or a combination that cannot work, is refused before anything runs, naming what is wrong. `seedRandom(seed)` and `random()` are exported: with a seed, everything AgentJS decides by chance comes from one small seeded generator, so two runs from one seed come out the same. A rule of *a small model chooses* makes an untrained `TensorFlowChooser`, whose answers come from random weights and mean nothing; a real one is trained on the keys of the person it works for.
+
 ### Settings
 
 `ConfigurationManager` holds a model's settings: numbers with limits, presets, and a JSON form you can save and load. It does not build a simulation from them; your code reads the settings and builds the model.
@@ -446,6 +468,7 @@ src/
 ├── analysis/       # Data collection, statistics and export
 ├── controls/       # Control panel and parameter manager (not exported by the package)
 ├── ml/             # Machine learning and NSMnum
+├── model/          # runModel: a model built from a plain object
 ├── performance/    # Object pooling and viewport culling
 ├── types/          # Shared types
 ├── utils/          # Configuration, parameter tuning, maths

@@ -1,6 +1,6 @@
 # docs/lib
 
-`agentjs.es.js` is @prayas_abhinav/agentjs-core 1.1.0: a copy of `dist/index.es.js` built from this repository's main at commit b5c7b65 (version 1.1.0), with three comment lines added on top and its last line, the source map reference, left out (the map is not copied). The site loads this copy rather than a CDN because npm has only 1.0.1.
+`agentjs.es.js` is @prayas_abhinav/agentjs-core 1.2.0: a copy of `dist/index.es.js` built from this repository at version 1.2.0, with three comment lines added on top and its last line, the source map reference, left out (the map is not copied). The site loads this copy rather than a CDN because npm has only 1.0.1.
 
 To rebuild it after a change to `src/`:
 

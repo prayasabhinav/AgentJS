@@ -14,3 +14,5 @@ export type {
 } from './ParameterTuner';
 
 export { MathUtils } from './MathUtils';
+
+export { random, seedRandom, seededGenerator } from './Random';

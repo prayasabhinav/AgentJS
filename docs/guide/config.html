@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models as plain objects · AgentJS</title>
+<meta name="description" content="runModel builds a whole agent-based model from a plain JSON object, with no model code written: the space, the kinds of agent, who notices whom, the rules, the turns and when to stop.">
+<link rel="canonical" href="https://prayasabhinav.github.io/AgentJS/guide/config.html">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-head">
+  <a class="name" href="../">AgentJS <span>agent-based modelling in the browser</span></a>
+  <nav aria-label="Site">
+    <a href="../#examples">Examples</a>
+    <a href="../guide/">Guide</a>
+    <a href="../api/">API</a>
+    <a href="https://github.com/prayasabhinav/AgentJS">GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="prose">
+    <h1>Models as plain objects</h1>
+    <p class="lede"><code>runModel(config)</code> builds a running agent-based model from a plain object, so a model can be written as JSON or YAML, or put together by a tool such as taali, without writing model code.</p>
+    <p>Since 1.2.0. The object's keys are the element types of the agent-based model syntax, and each section's <code>element</code> names one of that type's elements. The numbers an element needs sit beside it, and every number has a default.</p>
+<pre><code>import { runModel } from &#x27;@prayas_abhinav/agentjs-core&#x27;;
+
+const model = runModel({
+  space: { element: &#x27;a grid of cells&#x27;, width: 30, height: 30 },
+  edges: { element: &#x27;wrap round&#x27; },
+  &#x27;kinds of agent&#x27;: { element: &#x27;two kinds&#x27;, kinds: [{ name: &#x27;red&#x27;, count: 330 }, { name: &#x27;blue&#x27;, count: 330 }] },
+  noticing: { element: &#x27;the eight cells around&#x27; },
+  moving: { red: { element: &#x27;moves to an empty cell when unhappy&#x27; }, blue: { element: &#x27;moves to an empty cell when unhappy&#x27; } },
+  rule: [{ element: &#x27;too few like me, so I move&#x27;, threshold: 0.4 }],
+  turns: { element: &#x27;one by one, in a new random order each step&#x27; },
+  chance: { element: &#x27;the same each run&#x27;, seed: 1 },
+});
+
+for (let i = 0; i &lt; 50; i++) model.step();
+console.log(model.metrics().mixed);   // the share of neighbours of the same kind, on average</code></pre>
+
+    <h2>What it returns</h2>
+    <ul>
+      <li><code>step()</code>: runs one step. It returns nothing for an ordinary model, and a promise to wait for when a rule is <em>a small model chooses</em>.</li>
+      <li><code>reset()</code>: starts again from the same config. With <em>the same each run</em> it starts the same run again.</li>
+      <li><code>state()</code>: the step, the space, the names of the kinds, every agent (<code>id</code>, <code>kind</code>, <code>x</code>, <code>y</code>, <code>opinion</code>, <code>energy</code>, <code>resting</code>, <code>unhappy</code>) and the links as pairs of positions in that list. On a grid <code>x</code> is the column and <code>y</code> the row; on a plane they are the position; with connections only they are a place from 0 to 1 for drawing.</li>
+      <li><code>metrics()</code>: <code>step</code>, <code>population</code>, <code>counts</code> (each kind), <code>mixed</code>, <code>spread</code>, <code>unhappy</code>, <code>changed</code> and <code>ended</code>.</li>
+      <li><code>neighbours(id)</code>: the ids of the agents it notices. <code>dispose()</code> frees a small model. <code>ended</code> is true once an ending element has stopped the run.</li>
+    </ul>
+
+    <h2>The sections and their numbers</h2>
+    <p>A config that names an element the syntax does not have, a section it does not have, or a combination that cannot work (a kind that moves in a space with no places, a rule that needs noticing when nothing is noticed) is refused before anything runs, and the message names what is wrong.</p>
+    <table>
+      <thead><tr><th>Section</th><th>Elements</th><th>Numbers, with defaults</th></tr></thead>
+      <tbody>
+        <tr><td><code>space</code></td><td>a grid of cells · an open plane · connections only</td><td><code>width</code>, <code>height</code>: 20 by 20 cells, or 600 by 400</td></tr>
+        <tr><td><code>edges</code></td><td>wrap round · bounce back · fall out</td><td>bounce back when left out. Fall out removes an agent that reaches the border, so its kind&#x27;s count falls.</td></tr>
+        <tr><td><code>kinds of agent</code></td><td>one kind · two kinds · several kinds (3 to 5)</td><td><code>kinds</code>: each with <code>name</code>, <code>count</code>, <code>opinion</code> as [lowest, highest] (0 to 1) and <code>energy</code> as [lowest, highest] (0 to 100)</td></tr>
+        <tr><td><code>noticing</code></td><td>the eight cells around · the four cells around · anyone within a distance · those it is connected to</td><td><code>distance</code>: 30, for a plane</td></tr>
+        <tr><td><code>moving</code></td><td>stays put · wanders · moves to an empty cell when unhappy · goes towards a place · keeps away from others</td><td>one entry for each kind, by its name. <code>strength</code> 0.5, <code>speed</code> 2 (the top speed on a plane); for a place, <code>x</code> and <code>y</code> as a share of the width and height (0.5) and <code>reach</code>, beyond which the agent wanders</td></tr>
+        <tr><td><code>connections</code></td><td>a ring · at random · to the nearest</td><td>a ring: <code>reach</code> 2, <code>shortcuts</code> 0 (the chance a link is rewired to anywhere); at random: <code>chance</code> 0.1; to the nearest: <code>count</code> 3</td></tr>
+        <tr><td><code>rule</code></td><td>a list of: too few like me, so I move · copy the majority · meet halfway · pass it on · rest when tired · a small model chooses</td><td>too few: <code>threshold</code> 0.4; meet halfway: <code>tolerance</code> 0.3, <code>pull</code> 0.5; pass it on: <code>spreads</code> (a kind&#x27;s name, the first by default), <code>chance</code> 0.5; rest when tired: <code>tired</code> 20, <code>rested</code> 80, <code>recovery</code> 1.5, <code>spend</code> 0.3; small model: <code>threshold</code> 0, <code>stride</code> 5. Any rule may carry <code>kinds</code>, a list of names, to apply to those only.</td></tr>
+        <tr><td><code>turns</code></td><td>one by one, in a new random order each step · one by one, in the same order each step · all at once</td><td>All at once: every agent decides from the picture of the step before, then all act.</td></tr>
+        <tr><td><code>watching</code></td><td>the picture · a count of each kind over time · how mixed the neighbourhoods are · how far opinions are spread</td><td>Only a tool reads this; <code>metrics()</code> always gives every number.</td></tr>
+        <tr><td><code>ending</code></td><td>runs until stopped · stops after a number of steps · stops when nothing changes</td><td><code>steps</code>: 100. Nothing changing means no agent changed place, kind or opinion in the step.</td></tr>
+        <tr><td><code>chance</code></td><td>the same each run · different each run</td><td><code>seed</code>: 1</td></tr>
+      </tbody>
+    </table>
+
+    <h2>How the elements work</h2>
+    <ul>
+      <li><strong>Kinds are also states.</strong> <em>copy the majority</em> and <em>pass it on</em> change an agent&#x27;s kind, so the count of each kind over time shows an opinion or a rumour spreading.</li>
+      <li><strong>Too few like me, so I move</strong> says an agent is unhappy when the share of its neighbours of its own kind is below the threshold, and an agent with no neighbours is content. It only decides who is unhappy: <em>moves to an empty cell when unhappy</em>, under <code>moving</code>, moves them.</li>
+      <li><strong>Copy the majority</strong> takes the kind most neighbours have, and keeps its own on a tie. <strong>Meet halfway</strong> moves an opinion by <code>pull</code> of the way to the mean of the neighbours whose opinion is within <code>tolerance</code>. <strong>Pass it on</strong> turns an agent into the <code>spreads</code> kind with chance <code>chance</code> for each neighbour that already is.</li>
+      <li><strong>Rest when tired</strong> is a behaviour tree of one selector: if the agent is tired (energy below <code>tired</code>) it rests, gaining <code>recovery</code> a step, until it has <code>rested</code>; otherwise it moves as <code>moving</code> says and spends <code>spend</code>.</li>
+      <li><strong>Connections only</strong> has no places: a ring is drawn round a circle and other connections are scattered over a square, and <em>to the nearest</em> measures on that square. Agents there can only stay put.</li>
+      <li><strong>Seeds.</strong> With <em>the same each run</em>, everything AgentJS decides by chance (the order of a random scheduler, a wandering push, a link formed at random) comes from one small seeded generator, <code>seedRandom(seed)</code> and <code>random()</code>, both exported. Without a seed it is <code>Math.random</code>. A small model&#x27;s weights come from TensorFlow.js and are not seeded.</li>
+    </ul>
+
+    <h2>A small model chooses</h2>
+    <p>Each kind the rule covers gets its own <code>TensorFlowChooser</code> in an <code>NSMnumTable</code>. It reads four numbers (where the agent is, its opinion, the share of like neighbours) and answers only with the place of one move in a fixed list (up, down, left, right) or none, and code makes the move. <strong>The model <code>runModel</code> makes is untrained.</strong> Its answers come from random weights and mean nothing. A real one is trained on the keys of the person it works for, with <code>keyingItems</code>, <code>readKeys</code> and <code>keyedRows</code>. Leave <code>moving</code> empty for a kind the model moves.</p>
+    <p>The page that runs it needs TensorFlow.js; the <a href="../examples/nsmnum/">NSMnum example</a> shows the import map.</p>
+  </div>
+</main>
+<footer class="site-foot">
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/@prayas_abhinav/agentjs-core">npm</a></p>
+</footer>
+</body>
+</html>

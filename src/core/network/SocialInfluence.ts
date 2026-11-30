@@ -2,6 +2,7 @@
  * SocialInfluence - Social influence propagation system
  */
 
+import { random } from '../../utils/Random';
 import { EventEmitter } from 'eventemitter3';
 import type { Agent } from '../agents/Agent';
 import type { AgentId, PropertyValue } from '../../types/core';
@@ -258,7 +259,7 @@ export class SocialInfluence extends EventEmitter {
 
     // Check resistance
     const resistance = rule.resistance ?? this.config.resistanceFactor;
-    if (Math.random() < resistance) {
+    if (random() < resistance) {
       this.stats.blockedByResistance++;
       return false;
     }

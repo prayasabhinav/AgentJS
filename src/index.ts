@@ -58,5 +58,8 @@ export * from './ml/models/FlockingMLModel';
 export * from './ml/models/EconomicMLModel';
 export * from './ml/models/NetworkFormationModel';
 
+// Models written as plain objects (1.2.0)
+export * from './model/runModel';
+
 // Visualization System (Week 5) - p5.js integration with advanced features
 export * from './visualization';

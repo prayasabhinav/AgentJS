@@ -37,6 +37,8 @@
       <li><strong>AgentManager</strong>: a store of agents with queries and bulk add and remove. <code>stepAll()</code> steps them, but it knows nothing about environments or schedulers.</li>
     </ul>
 
+    <p>A model can also be written as a plain object and built by <code>runModel(config)</code>, with no model code: see <a href="config.html">Models as plain objects</a>.</p>
+
     <h2>Three things to know</h2>
     <ol>
       <li><strong>The environment does not move agents for you.</strong> A <code>MovingAgent</code> moves itself in <code>step()</code>. To make the environment apply its boundary (wrapping, say) and update its index, call <code>environment.moveAgent(agent, agent.position)</code> afterwards, as the first example does.</li>
