@@ -13,6 +13,7 @@
 import * as tf from '@tensorflow/tfjs';
 import type { MLBehaviorModel, MLAgentState, AgentAction } from './interfaces';
 import { MLAgent } from './MLAgent';
+import { seededGenerator } from '../utils/Random';
 
 /** A small model that chooses: the place of one item in its row's list of actions, or null for none. */
 export interface NSMnumModel {
@@ -91,6 +92,11 @@ export class NSMnumTable {
   }
 }
 
+/** The seed of every untrained chooser runModel makes, so an untrained model answers the same each time (and means nothing). */
+export const UNTRAINED_SEED = 1;
+const HIDDEN = 16;
+const shapes = (inputs: number, actions: number): number[][] => [[inputs, HIDDEN], [HIDDEN], [HIDDEN, actions + 1], [actions + 1]];
+
 /**
  * An NSMnum on a small TensorFlow.js model with one output for each action and a last one for none. `encode` is code
  * written in advance that turns a state into the numbers the model reads. An answer whose share is below `threshold`
@@ -103,16 +109,42 @@ export class TensorFlowChooser implements NSMnumModel {
     private threshold = 0
   ) {}
 
-  /** A small model for `inputs` numbers and `actions` actions (plus none). */
-  static create(inputs: number, actions: number): tf.LayersModel {
+  /**
+   * A small model for `inputs` numbers and `actions` actions (plus none). With a `seed` its starting weights come from that
+   * seed (the same seed, the same model); without one they are TensorFlow.js's own random ones.
+   */
+  static create(inputs: number, actions: number, seed?: number): tf.LayersModel {
     const model = tf.sequential({
       layers: [
-        tf.layers.dense({ inputShape: [inputs], units: 16, activation: 'relu' }),
+        tf.layers.dense({ inputShape: [inputs], units: HIDDEN, activation: 'relu' }),
         tf.layers.dense({ units: actions + 1, activation: 'softmax' }),
       ],
     });
-    model.compile({ optimizer: 'adam', loss: 'categoricalCrossentropy', metrics: ['accuracy'] });
+    model.compile({ optimizer: tf.train.adam(0.01), loss: 'categoricalCrossentropy', metrics: ['accuracy'] });
+    if (seed !== undefined) {
+      const next = seededGenerator(seed);
+      const fresh = shapes(inputs, actions).map((shape, i) => {
+        const size = shape.reduce((a, b) => a * b, 1);
+        const limit = i % 2 === 0 ? Math.sqrt(6 / (shape[0]! + shape[1]!)) : 0;   // Glorot's range for a kernel, zero for a bias
+        return Array.from({ length: size }, () => (next() * 2 - 1) * limit);
+      });
+      new TensorFlowChooser(model, () => [], 0).setWeights(fresh);
+    }
     return model;
+  }
+
+  /** The weights as plain numbers, kernel and bias of each layer, to 5 places: what a trained model is saved as. */
+  getWeights(): number[][] {
+    return this.model.getWeights().map((w) => Array.from(w.dataSync(), (v) => Math.round(v * 1e5) / 1e5));
+  }
+
+  /** Puts weights from getWeights back. A list of another shape is refused. */
+  setWeights(weights: number[][]): void {
+    const have = this.model.getWeights();
+    const ok = Array.isArray(weights) && weights.length === have.length &&
+      weights.every((w, i) => Array.isArray(w) && w.length === have[i]!.size && w.every((v) => typeof v === 'number' && Number.isFinite(v)));
+    if (!ok) throw new Error(`weights do not fit this model: it needs lists of ${have.map((w) => w.size).join(', ')} numbers`);
+    this.model.setWeights(weights.map((w, i) => (have[i]!.shape.length === 2 ? tf.tensor2d(w, have[i]!.shape as [number, number]) : tf.tensor1d(w))));
   }
 
   async choose(state: MLAgentState): Promise<number | null> {
@@ -124,14 +156,35 @@ export class TensorFlowChooser implements NSMnumModel {
     return best === shares.length - 1 || top < this.threshold ? null : best;
   }
 
-  /** Trains only on keyed rows; a row keyed none teaches the last output. */
-  async train(rows: KeyedRow[], actions: number, epochs = 50): Promise<tf.History> {
-    const xs = tf.tensor2d(rows.map((r) => r.features));
-    const ys = tf.oneHot(tf.tensor1d(rows.map((r) => (r.place === null ? actions : r.place)), 'int32'), actions + 1);
-    const history = await this.model.fit(xs, ys, { epochs, shuffle: true, verbose: 0 });
+  /**
+   * Trains only on keyed rows; a row keyed none teaches the last output. With a `seed` the rows go in a seeded order and the
+   * training does not shuffle, so the same rows and seed give the same weights.
+   */
+  async train(rows: KeyedRow[], actions: number, epochs = 50, seed?: number): Promise<tf.History> {
+    let order = rows;
+    if (seed !== undefined) {
+      const next = seededGenerator(seed);
+      order = [...rows];
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        [order[i], order[j]] = [order[j]!, order[i]!];
+      }
+    }
+    const xs = tf.tensor2d(order.map((r) => r.features));
+    const ys = tf.oneHot(tf.tensor1d(order.map((r) => (r.place === null ? actions : r.place)), 'int32'), actions + 1);
+    const history = await this.model.fit(xs, ys, { epochs, shuffle: seed === undefined, verbose: 0 });
     xs.dispose();
     ys.dispose();
     return history;
+  }
+
+  /** The place each row of numbers would be answered with, the last place standing for none; no threshold applies. */
+  async answers(features: number[][]): Promise<number[]> {
+    const output = tf.tidy(() => this.model.predict(tf.tensor2d(features)) as tf.Tensor);
+    const shares = Array.from(await output.data());
+    output.dispose();
+    const width = shares.length / features.length;
+    return features.map((_, i) => { const row = shares.slice(i * width, (i + 1) * width); return row.indexOf(Math.max(...row)); });
   }
 
   dispose(): void {

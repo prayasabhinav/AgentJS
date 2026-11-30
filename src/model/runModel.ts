@@ -15,7 +15,7 @@ import { RandomScheduler } from '../core/scheduling/RandomScheduler';
 import { SequentialScheduler } from '../core/scheduling/SequentialScheduler';
 import { BehaviorTree, SelectorNode, SequenceNode, ConditionNode, ActionNode, NodeStatus } from '../core/behaviors/BehaviorTree';
 import { MLAgent } from '../ml/MLAgent';
-import { NSMnumTable, TensorFlowChooser } from '../ml/NSMnum';
+import { NSMnumTable, TensorFlowChooser, UNTRAINED_SEED } from '../ml/NSMnum';
 import type { AgentAction } from '../ml/interfaces';
 import { random, seedRandom } from '../utils/Random';
 import type { Position } from '../types/core';
@@ -78,6 +78,17 @@ export interface AgentView {
   unhappy: boolean;
 }
 
+/** An agent as a small model reads it, with the plain facts a person keys it by. */
+export interface SituationView {
+  id: string;
+  kind: string;
+  /** The four numbers the model reads: where it is across and down (0 to 1), its opinion, and the share of its neighbours like it. */
+  features: number[];
+  energy: number;
+  neighbours: number;
+  likeNeighbours: number;
+}
+
 export interface ModelState {
   step: number;
   space: { kind: string; width: number; height: number };
@@ -109,6 +120,8 @@ export interface ModelHandle {
   state(): ModelState;
   metrics(): ModelMetrics;
   neighbours(id: string): string[];
+  /** For a small model: each agent it covers as the model reads it, so a person can key it (see `keyingItems`). Empty with no small model. */
+  situations(): SituationView[];
   dispose(): void;
   readonly ended: boolean;
   readonly config: ModelConfig;
@@ -688,9 +701,12 @@ class Model implements ModelHandle {
       for (const kind of rule.kinds ?? this.kindNames) {
         if (covered.has(kind)) continue;
         covered.add(kind);
-        // Untrained: the answers of a new model come from random weights and mean nothing. A real one is trained on keys.
-        const net = TensorFlowChooser.create(4, CHOICES.length);
+        // Untrained (no `weights`): its answers come from seeded weights that mean nothing. A trained one has the weights a person's keys made.
+        const net = TensorFlowChooser.create(4, CHOICES.length, UNTRAINED_SEED);
         const chooser = new TensorFlowChooser(net, (state) => [state.properties.px ?? 0, state.properties.py ?? 0, state.properties.opinion ?? 0, state.properties.like ?? 0], num(rule.threshold, 0));
+        if (rule.weights !== undefined) {
+          try { chooser.setWeights(rule.weights as number[][]); } catch (e) { fail(`'${SMALL_MODEL}': ${(e as Error).message}`); }
+        }
         this.choosers.push(chooser);
         rows.push({ kind, model: chooser, actions: CHOICES, none: WAIT });
       }
@@ -706,16 +722,30 @@ class Model implements ModelHandle {
     this.ready = table.assign(twins);
   }
 
+  /** The four numbers a small model reads for an agent. */
+  private features(a: ModelAgent, near: ModelAgent[]): number[] {
+    const here = this.place(a);
+    const grid = this.spaceKind === 'a grid of cells';
+    return [here.x / Math.max(1, grid ? this.width - 1 : this.width), here.y / Math.max(1, grid ? this.height - 1 : this.height), a.opinion, this.likeShare(a, near) ?? 0];
+  }
+
+  situations(): SituationView[] {
+    if (!this.hasModel) return [];
+    return this.agents.filter((a) => a.alive && this.twins.has(a)).map((a) => {
+      const near = this.neighboursOf(a);
+      return { id: a.id as string, kind: a.kindName, features: this.features(a, near), energy: a.energy, neighbours: near.length, likeNeighbours: near.filter((o) => o.kindName === a.kindName).length };
+    });
+  }
+
   private async choose(a: ModelAgent): Promise<AgentAction | null> {
     const twin = this.twins.get(a);
     if (!twin) return null;
-    const here = this.place(a);
-    const near = this.neighboursOf(a);
+    const [px, py, opinion, like] = this.features(a, this.neighboursOf(a)) as [number, number, number, number];
     twin.setProperty('kind', a.kindName);
-    twin.setProperty('px', here.x / Math.max(1, this.spaceKind === 'a grid of cells' ? this.width - 1 : this.width));
-    twin.setProperty('py', here.y / Math.max(1, this.spaceKind === 'a grid of cells' ? this.height - 1 : this.height));
-    twin.setProperty('opinion', a.opinion);
-    twin.setProperty('like', this.likeShare(a, near) ?? 0);
+    twin.setProperty('px', px);
+    twin.setProperty('py', py);
+    twin.setProperty('opinion', opinion);
+    twin.setProperty('like', like);
     let action: AgentAction | null = null;
     const take = ({ action: got }: { action: AgentAction }): void => { action = got; };
     twin.once('mlPrediction', take);

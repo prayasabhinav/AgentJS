@@ -4,7 +4,7 @@
  * row's list and the row's rule allows it; every other answer, and a model that fails, runs the row's "don't know" action;
  * each agent type gets its own NSMnum from the table; keys read back from a blind sheet are the only training rows.
  */
-import { MLAgent, NSMnumBehavior, NSMnumTable, TensorFlowChooser, keyingItems, readKeys, keyedRows, tableFromJSON } from './dist/index.es.js';
+import { MLAgent, NSMnumBehavior, NSMnumTable, TensorFlowChooser, UNTRAINED_SEED, keyingItems, readKeys, keyedRows, tableFromJSON } from './dist/index.es.js';
 import * as tf from '@tensorflow/tfjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -126,6 +126,23 @@ check('two rows of one kind are refused', await refuses([good, good], 'same kind
 check('a model that reads more numbers than its row names is refused', await refuses([{ ...good, model: 'wide.json' }], 'reads 3 numbers'));
 check('a row with no reads is refused', await refuses([{ ...good, reads: [] }], 'reads must list'));
 fromFile.dispose();
+
+// a trained chooser is the weights a person's keys made: seeded, saved as plain numbers, put back, and the same answers
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const fourRows = Array.from({ length: 40 }, (_, i) => { const f = [(i % 8) / 8, (i % 5) / 5, ((i * 3) % 10) / 10, 0]; return { id: `r${i}`, features: f, place: f[2] > 0.5 ? 0 : 1 }; });
+const seeded = (seed) => new TensorFlowChooser(TensorFlowChooser.create(4, 4, seed), () => [0, 0, 0, 0], 0);
+check('the same seed makes the same untrained weights, another seed another', same(seeded(3).getWeights(), seeded(3).getWeights()) && !same(seeded(3).getWeights(), seeded(4).getWeights()));
+check('UNTRAINED_SEED is a whole number', Number.isInteger(UNTRAINED_SEED));
+const one = seeded(3), two = seeded(3);
+await one.train(fourRows, 4, 60, 9); await two.train(fourRows, 4, 60, 9);
+check('training with a seed gives the same weights twice', same(one.getWeights(), two.getWeights()) && !same(one.getWeights(), seeded(3).getWeights()));
+const copyOf = seeded(8); copyOf.setWeights(one.getWeights());
+const probe = fourRows.map((r) => r.features);
+check('weights put back give the same answers', same(await copyOf.answers(probe), await one.answers(probe)));
+check('a chooser trained on separable keys answers them', (await one.answers(probe)).filter((a, i) => a === fourRows[i].place).length >= 36);
+check('weights of the wrong size are refused, by size', (() => { try { seeded(1).setWeights([[1], [2], [3], [4]]); return false; } catch (e) { return /64, 16, 80, 5/.test(e.message); } })());
+check('a weight that is not a number is refused', (() => { const w = one.getWeights(); w[0][0] = 'x'; try { seeded(1).setWeights(w); return false; } catch (e) { return true; } })());
+one.dispose(); two.dispose(); copyOf.dispose();
 
 console.log(`\n${passed}/${total} passed`);
 process.exit(passed === total ? 0 : 1);

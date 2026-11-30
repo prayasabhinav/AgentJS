@@ -3,6 +3,7 @@
 // 4.22.0, Apache-2.0) first, and these functions hand each call to it.
 const tf = () => window.tf;
 export const sequential = (...a) => tf().sequential(...a);
+export const train = { adam: (...a) => tf().train.adam(...a) };
 export const layers = { dense: (...a) => tf().layers.dense(...a) };
 export const tensor2d = (...a) => tf().tensor2d(...a);
 export const tensor1d = (...a) => tf().tensor1d(...a);

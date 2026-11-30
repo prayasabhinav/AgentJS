@@ -319,6 +319,8 @@ const { keys, unread } = readKeys(fs.readFileSync('my.keys.jsonl', 'utf8'), acti
 await readerChooser.train(keyedRows(situations, keys, encode), actions.length);
 ```
 
+**Trained weights, saved and put back** (after 1.3.0). `TensorFlowChooser.create(inputs, actions, seed)` makes the same starting weights from the same seed, `train(rows, actions, epochs, seed)` with a seed gives the same weights from the same rows, `chooser.getWeights()` returns the weights as plain numbers (to put in a JSON file) and `chooser.setWeights(weights)` puts them back; `await chooser.answers(listOfFeatureLists)` gives the place each would be answered with, the last place meaning none. In a `runModel` config, a rule of *a small model chooses* may carry `weights`, and `model.situations()` lists what its small model reads for each agent it covers. taali uses these to train the model on a student's keys inside its page and will not export a model whose small model the keys have not trained (see `taali/app/keying.js`).
+
 On the sheet, actions are numbered from 1 and 0 means none; `readKeys` turns them into places counted from 0. A key outside the list is not used, and its item's id comes back in `unread`. `keyedRows` needs the same situations you wrote the sheet from; if you key in a later session, save each `id` with `encode(state)` beside the sheet and pass `{ id, features, place }` rows to `train` yourself. Train an NSMnum only on keys, never on its own answers or on a run's outcomes.
 
 `test-nsmnum.mjs` checks this behaviour against the built package; after `npm run build`, `npm test` runs it.

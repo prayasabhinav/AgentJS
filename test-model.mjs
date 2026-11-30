@@ -6,7 +6,7 @@
  * written before the code. A config is a plain object whose keys are the syntax's element types and whose "element" is the
  * name of one of that type's elements.
  */
-import { runModel, seedRandom, random } from './dist/index.es.js';
+import { runModel, seedRandom, random, TensorFlowChooser } from './dist/index.es.js';
 
 let passed = 0, total = 0;
 const check = (name, ok) => { total++; if (ok) passed++; console.log(`${ok ? '✅' : '❌'} ${name}`); };
@@ -143,6 +143,26 @@ check('a small model chooses: it acts only from its list, a cell at a time, and 
   return ok && model.metrics().population === 20 && new Set(last.map((p) => p.join())).size === 20; })());
 model.dispose();
 check('a small model chooses: a model that is disposed can be disposed again', (() => { model.dispose(); return true; })());
+
+// a small model with weights a person's keys made: the weights are used, the run repeats from its seed, and situations say what the model reads
+const sitConfig = { ...chooser, chance: { element: 'the same each run', seed: 4 } };
+const sits = (() => { const m = runModel(sitConfig); const x = m.situations(); m.dispose(); return x; })();
+check('situations: one for each agent a small model covers, with its four numbers and plain facts', sits.length === 20 && sits.every((x) => x.features.length === 4 && x.features.every((v) => v >= 0 && v <= 1) && Number.isInteger(x.neighbours) && x.likeNeighbours <= x.neighbours));
+check('situations: none when no small model is in the rules', (() => { const m = runModel(walk({ element: 'different each run' })); return m.situations().length === 0; })());
+const west = [{ element: 'a small model chooses', threshold: 0 }];
+const weightsFor = async (place) => {   // a chooser trained to answer one place for every situation
+  const t = new TensorFlowChooser(TensorFlowChooser.create(4, 4, 2), () => [0, 0, 0, 0], 0);
+  await t.train(Array.from({ length: 30 }, (_, i) => ({ id: `${i}`, features: [i / 30, (i * 7 % 30) / 30, (i * 3 % 30) / 30, 0], place })), 4, 80, 1);
+  const w = t.getWeights(); t.dispose(); return w;
+};
+const trainedLeft = { ...sitConfig, rule: [{ ...west[0], weights: await weightsFor(2) }] };
+const history = async (config) => { const m = runModel(config); const h = []; for (let i = 0; i < 6; i++) { await m.step(); h.push(JSON.stringify(m.state().agents.map((a) => [a.x, a.y]))); } m.dispose(); return h.join('|'); };
+check('a small model with weights acts from them: always left, every agent moves left or stays', await (async () => {
+  const m = runModel(trainedLeft); const before = m.state().agents.map((a) => a.x); await m.step(); const after = m.state().agents.map((a) => a.x);
+  m.dispose(); return after.every((x, i) => x === before[i] || x === (before[i] + 14) % 15) && after.filter((x, i) => x !== before[i]).length >= 15; })());
+check('a small model with weights repeats from its seed', (await history(trainedLeft)) === (await history(trainedLeft)));
+check('an untrained small model repeats from its seed too, and differs from the trained one', (await history(sitConfig)) === (await history(sitConfig)) && (await history(sitConfig)) !== (await history(trainedLeft)));
+check('weights of the wrong size are refused, naming the rule', throwsWith(() => runModel({ ...sitConfig, rule: [{ ...west[0], weights: [[1], [2]] }] }), ['a small model chooses', 'weights']));
 
 // ---- the config: refusals by name ----------------------------------------------------------------------------------------------
 check('an element not in the syntax is refused, by name', throwsWith(() => runModel({ ...crowd({ element: 'stays put' }), edges: { element: 'melt away' } }), ['melt away', 'edges']));
