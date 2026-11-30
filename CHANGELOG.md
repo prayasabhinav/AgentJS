@@ -1,5 +1,9 @@
 # AgentJS Framework Development Changelog
 
+## 1.2.1 — package description (30 November 2026)
+
+- The package's description on npm now says what AgentJS is: a TypeScript library for agent-based models (ABM), in the browser or Node.js, with live examples and a builder, taali, that makes a model from blocks with no code. No change to the library's code.
+
 ## 1.2.0 — models from plain objects, the rules a class meets first, and a seed (30 November 2026)
 
 Written for taali, a builder in which a student who does not code makes an agent-based model by dragging blocks. The new code is the sixteen elements of the agent-based model syntax that AgentJS did not have, and `runModel`, which builds a whole model from a plain object. Nothing that existed changed: every export and every earlier test stands.
