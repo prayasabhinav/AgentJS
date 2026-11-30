@@ -2,7 +2,7 @@
 // Each walker is a MovingAgent that wanders. The ContinuousSpace wraps it at the edges
 // and answers one question each frame: which other walkers are within NEAR of it?
 
-import { MovingAgent, ContinuousSpace, RandomScheduler } from 'agentjs-core';
+import { MovingAgent, ContinuousSpace, RandomScheduler } from '@prayas_abhinav/agentjs-core';
 
 const WIDTH = 600;
 const HEIGHT = 400;

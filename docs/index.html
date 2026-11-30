@@ -31,7 +31,7 @@
 
   <div class="prose">
     <h2 id="install">Install</h2>
-    <p>npm has version 1.0.1. The examples here use 1.1.0, which adds NSMnum, and which you build from the repository:</p>
+    <p>From 1.1.0, which adds NSMnum, the package is <code>@prayas_abhinav/agentjs-core</code>; version 1.0.1 stays on npm under the old name, <code>agentjs-core</code>. To build it from the repository:</p>
 <pre><code>git clone https://github.com/prayasabhinav/AgentJS.git
 cd AgentJS
 npm ci
@@ -40,7 +40,7 @@ npm run build:framework   # writes dist/index.es.js, the library as one module</
 
     <h2 id="quick-start">Quick start</h2>
     <p>Walkers in a continuous space, run in Node.js. Save it as <code>walkers.mjs</code> in the repository folder after building, and change the import to <code>./dist/index.es.js</code>; in a project that has installed the package, the import below is the one to use.</p>
-<pre><code>import { MovingAgent, ContinuousSpace, RandomScheduler } from &#x27;agentjs-core&#x27;;
+<pre><code>import { MovingAgent, ContinuousSpace, RandomScheduler } from &#x27;@prayas_abhinav/agentjs-core&#x27;;
 
 class Walker extends MovingAgent {
   constructor(id, space) {
@@ -105,7 +105,7 @@ console.log(`after ${scheduler.getCurrentStep()} steps, ${away.length} of ${spac
   </div>
 </main>
 <footer class="site-foot">
-  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/@prayas_abhinav/agentjs-core">npm</a></p>
 </footer>
 </body>
 </html>

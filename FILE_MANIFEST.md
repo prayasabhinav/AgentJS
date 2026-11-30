@@ -1,10 +1,10 @@
 # AgentJS file manifest
 
-What is in the repository (https://github.com/prayasabhinav/AgentJS) and what the published package, `agentjs-core`, carries. Checked against the tree at version 1.1.0 on 30 November 2026.
+What is in the repository (https://github.com/prayasabhinav/AgentJS) and what the published package, `@prayas_abhinav/agentjs-core`, carries. Checked against the tree at version 1.1.0 on 30 November 2026.
 
 ## Repository root
 
-- **package.json**: package configuration (`agentjs-core`, scripts, dependencies, the `agentjs-key` command).
+- **package.json**: package configuration (`@prayas_abhinav/agentjs-core`, scripts, dependencies, the `agentjs-key` command).
 - **package-lock.json**: the locked dependency tree, used by `npm ci`.
 - **README.md**: installation, usage, and the NSMnum section.
 - **CHANGELOG.md**: version history.

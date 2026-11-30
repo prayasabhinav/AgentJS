@@ -1,4 +1,4 @@
-// agentjs-core 1.1.0: a copy of dist/index.es.js, built from github.com/prayasabhinav/AgentJS at the 1.1.0 commit.
+// @prayas_abhinav/agentjs-core 1.1.0: a copy of dist/index.es.js, built from github.com/prayasabhinav/AgentJS at the 1.1.0 commit.
 // Rebuild and copy it as docs/lib/README.md says.
 // The site loads this copy, not a CDN, because npm has only 1.0.1.
 var Ko = Object.defineProperty;

@@ -27,7 +27,7 @@
     <h1>Settings</h1>
     <p class="lede"><code>ConfigurationManager</code> holds a model's settings: numbers with limits, presets, and a JSON form you can save and load. It does not build a simulation from them.</p>
     <p>That is the part to be clear about. The settings are a checked bag of values (how many agents to start with, the width of the space, whether trails are drawn). Your code reads them and builds the model. Nothing in the library turns a settings file into agents.</p>
-<pre><code>import { ConfigurationManager } from &#x27;agentjs-core&#x27;;
+<pre><code>import { ConfigurationManager } from &#x27;@prayas_abhinav/agentjs-core&#x27;;
 
 const config = new ConfigurationManager();
 config.on(&#x27;config:validation-error&#x27;, (message) =&gt; console.log(&#x27;refused:&#x27;, message));
@@ -56,7 +56,7 @@ console.log(again.getParameter(&#x27;agents.initialCount&#x27;) === config.getPa
   </div>
 </main>
 <footer class="site-foot">
-  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/@prayas_abhinav/agentjs-core">npm</a></p>
 </footer>
 </body>
 </html>

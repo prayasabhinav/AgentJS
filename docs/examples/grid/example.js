@@ -3,7 +3,7 @@
 // Nobody asks for clusters, yet clusters form: even a mild preference, applied by everyone, sorts the grid.
 // A few dwellers also move each step for no reason, so the grid never quite settles.
 
-import { BaseAgent, Grid2D, RandomScheduler } from 'agentjs-core';
+import { BaseAgent, Grid2D, RandomScheduler } from '@prayas_abhinav/agentjs-core';
 
 const SIZE = 36;          // cells along each side
 const FILLED = 0.82;      // share of cells that hold a dweller

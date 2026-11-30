@@ -4,7 +4,7 @@
 // place of an action in its list, or none. A weak answer, or the model's own none output, makes the agent run the row's
 // "none" action (waiting still). A real NSMnum is trained on the keys of the person it works for, not on this page.
 
-import { MLAgent, NSMnumTable, TensorFlowChooser } from 'agentjs-core';
+import { MLAgent, NSMnumTable, TensorFlowChooser } from '@prayas_abhinav/agentjs-core';
 import * as tf from '@tensorflow/tfjs';
 
 const WORLD = 1000;        // MLAgent keeps its agents inside 0 to 1000 on both axes

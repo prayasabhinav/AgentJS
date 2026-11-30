@@ -48,20 +48,20 @@
     <p>The library is one ES module. It imports <code>@tensorflow/tfjs</code> by name, which a browser cannot resolve on its own, so a page needs an import map. If the page uses no NSMnum or other ML classes, point it at an empty module; this site ships one as <a href="../lib/no-tfjs.js">lib/no-tfjs.js</a>. Pages with NSMnum point it at TensorFlow.js on cdnjs.</p>
 <pre><code>&lt;script type=&quot;importmap&quot;&gt;
 { &quot;imports&quot;: {
-    &quot;agentjs-core&quot;: &quot;./lib/agentjs.es.js&quot;,
+    &quot;@prayas_abhinav/agentjs-core&quot;: &quot;./lib/agentjs.es.js&quot;,
     &quot;@tensorflow/tfjs&quot;: &quot;./lib/no-tfjs.js&quot;
 } }
 &lt;/script&gt;
 &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js&quot;&gt;&lt;/script&gt;
 &lt;script type=&quot;module&quot;&gt;
-  import { ContinuousSpace } from &#x27;agentjs-core&#x27;;
+  import { ContinuousSpace } from &#x27;@prayas_abhinav/agentjs-core&#x27;;
   // ...
 &lt;/script&gt;</code></pre>
     <p>Serve the folder over HTTP (<code>python3 -m http.server</code> will do); modules do not load from a <code>file:</code> address.</p>
 
     <h2>In Node.js</h2>
     <p>Build once with <code>npm run build:framework</code>, then import <code>dist/index.es.js</code>. The <a href="../#quick-start">quick start</a> runs this way. A parameter sweep is a loop around a function that builds and runs a fresh model for each value:</p>
-<pre><code>import { MovingAgent, ContinuousSpace, RandomScheduler } from &#x27;agentjs-core&#x27;;
+<pre><code>import { MovingAgent, ContinuousSpace, RandomScheduler } from &#x27;@prayas_abhinav/agentjs-core&#x27;;
 
 // A parameter sweep is a loop: build a fresh model for each value, run it, and record what you measure
 function run(maxSpeed) {
@@ -83,7 +83,7 @@ function run(maxSpeed) {
 
 for (const maxSpeed of [1, 2, 3, 4]) console.log(`maxSpeed ${maxSpeed}: mean distance from the start ${run(maxSpeed).toFixed(1)}`);</code></pre>
     <p>Step through the model by hand and measure what you want; for rows of positions, <code>TrajectoryExporter</code> works with an <code>AgentManager</code>:</p>
-<pre><code>import { AgentManager, MovingAgent, TrajectoryExporter } from &#x27;agentjs-core&#x27;;
+<pre><code>import { AgentManager, MovingAgent, TrajectoryExporter } from &#x27;@prayas_abhinav/agentjs-core&#x27;;
 
 const manager = new AgentManager();
 for (let i = 0; i &lt; 5; i++) manager.addAgent(new MovingAgent(`agent-${i}`, { energy: 100 }, { x: i * 10, y: 0 }));
@@ -104,7 +104,7 @@ console.log(`${csv.split(&#x27;\n&#x27;).length - 1} rows; mean energy at the en
   </div>
 </main>
 <footer class="site-foot">
-  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/agentjs-core">npm</a></p>
+  <p>AgentJS is released under the <a href="https://github.com/prayasabhinav/AgentJS/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/prayasabhinav/AgentJS">Repository</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/README.md">README</a> · <a href="https://github.com/prayasabhinav/AgentJS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://www.npmjs.com/package/@prayas_abhinav/agentjs-core">npm</a></p>
 </footer>
 </body>
 </html>

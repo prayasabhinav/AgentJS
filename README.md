@@ -1,6 +1,6 @@
 # AgentJS Core Framework
 
-[![npm version](https://badge.fury.io/js/agentjs-core.svg)](https://www.npmjs.com/package/agentjs-core)
+[![npm version](https://img.shields.io/npm/v/@prayas_abhinav/agentjs-core)](https://www.npmjs.com/package/@prayas_abhinav/agentjs-core)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.2%2B-blue)](https://www.typescriptlang.org/)
 
@@ -30,12 +30,12 @@ AgentJS Core is a comprehensive framework for building agent-based models (ABMs)
 ### Installation
 
 ```bash
-npm install agentjs-core p5
+npm install @prayas_abhinav/agentjs-core p5
 ```
 
 Note: p5.js is a peer dependency and must be installed separately.
 
-npm has version 1.0.1. Version 1.1.0, which adds NSMnum, is built from this repository:
+From 1.1.0, which adds NSMnum, the package is `@prayas_abhinav/agentjs-core`; version 1.0.1 stays on npm under the old name, `agentjs-core`. To build it from this repository instead:
 
 ```bash
 git clone https://github.com/prayasabhinav/AgentJS.git
@@ -46,10 +46,10 @@ npm run build
 
 ### Basic Example
 
-Walkers in a continuous space, run in Node.js. The environment holds the agents and answers questions about where they are; the scheduler calls each agent's `step()`; the agent moves itself, and `moveAgent` makes the space apply its boundary. In a clone, build first and import `./dist/index.es.js` in place of `agentjs-core`.
+Walkers in a continuous space, run in Node.js. The environment holds the agents and answers questions about where they are; the scheduler calls each agent's `step()`; the agent moves itself, and `moveAgent` makes the space apply its boundary. In a clone, build first and import `./dist/index.es.js` in place of `@prayas_abhinav/agentjs-core`.
 
 ```javascript
-import { MovingAgent, ContinuousSpace, RandomScheduler } from 'agentjs-core';
+import { MovingAgent, ContinuousSpace, RandomScheduler } from '@prayas_abhinav/agentjs-core';
 
 class Walker extends MovingAgent {
   constructor(id, space) {
@@ -123,7 +123,7 @@ Create generative and responsive experiences:
 ### Creating Custom Agents
 
 ```javascript
-import { MovingAgent, NetworkAgent } from 'agentjs-core';
+import { MovingAgent, NetworkAgent } from '@prayas_abhinav/agentjs-core';
 
 // An agent that moves: forces push it, and step() applies friction, the top speed and the move
 class Seeker extends MovingAgent {
@@ -173,7 +173,7 @@ console.log(`a's opinion is now ${a.getProperty('opinion').toFixed(3)}; a has ${
 ### Visualization with p5.js
 
 ```javascript
-import { Visualizer } from 'agentjs-core';
+import { Visualizer } from '@prayas_abhinav/agentjs-core';
 
 // p5 must be loaded as a global (a script tag, or window.p5 = p5); the Visualizer creates the sketch itself.
 const visualizer = new Visualizer({
@@ -198,7 +198,7 @@ visualizer.initialize(document.getElementById('sketch'));                       
 An `MLAgent` asks a behaviour model what to do each step and runs the action it returns. A behaviour model is any object with these five methods; `ModelRegistry.getInstance().registerModel(name, path)` loads a TensorFlow.js model file into one.
 
 ```javascript
-import { MLAgent } from 'agentjs-core';
+import { MLAgent } from '@prayas_abhinav/agentjs-core';
 
 // Any object with these five methods is a behaviour model. This one always answers "move right".
 const alwaysRight = {
@@ -226,8 +226,8 @@ An NSMnum, Narrow Small Model (numerating), said en-ess-em-num, is a small model
 In AgentJS each agent type can have its own NSMnum. A table in your code gives each type a row: its NSMnum, its list of actions, and the action it takes when the answer is none (its "don't know").
 
 ```typescript
-import { MLAgent, NSMnumTable, TensorFlowChooser } from 'agentjs-core';
-import type { AgentAction, MLAgentState } from 'agentjs-core';
+import { MLAgent, NSMnumTable, TensorFlowChooser } from '@prayas_abhinav/agentjs-core';
+import type { AgentAction, MLAgentState } from '@prayas_abhinav/agentjs-core';
 
 class Reader extends MLAgent {}
 class Walker extends MLAgent {}
@@ -278,7 +278,7 @@ In code, places count from 0: `actions[0]` is place 0. An answer counts as none 
 
 ```typescript
 import fs from 'node:fs';
-import { tableFromJSON } from 'agentjs-core';
+import { tableFromJSON } from '@prayas_abhinav/agentjs-core';
 
 const config = JSON.parse(fs.readFileSync('settings.json', 'utf8'));
 const table = await tableFromJSON(config.nsmnum);   // a browser fetches each model file
@@ -291,7 +291,7 @@ A model file is a trained chooser saved with TensorFlow.js: `await chooser.model
 
 **Train an NSMnum on your keys and nothing else.** A key is your answer for one situation: the number of the action you would have the agent take, or 0 for none. You give keys on a blind sheet, which shows each situation with no model's answer on it. The package ships no keys: you key your own, and the keys stay in a file on your machine.
 
-These steps use `keyingItems`, `readKeys` and `keyedRows` from `agentjs-core`, and Node's `fs`. Each agent type has its own NSMnum, so keep its situations, its sheet, its keys file and its training apart from every other type's.
+These steps use `keyingItems`, `readKeys` and `keyedRows` from `@prayas_abhinav/agentjs-core`, and Node's `fs`. Each agent type has its own NSMnum, so keep its situations, its sheet, its keys file and its training apart from every other type's.
 
 1. During a run, after each step, keep situations for the type: ``{ id: `${agent.id}-${step}`, state: agent.getCurrentState() }``. Each id must be unique: the keyer skips an id it has seen, and `readKeys` keeps only the latest key for it.
 2. Write the sheet: `fs.writeFileSync('sheet.json', JSON.stringify(keyingItems(situations, ['right', 'left'])))`. Each item shows the agent's position, each of its numeric properties (except the four MLAgent keeps about its own model: `mlEnabled`, `predictionConfidence`, `fallbackMode`, `errorRate`) and its number of neighbours, then the actions numbered from 1, with 0 for none.
@@ -318,7 +318,7 @@ On the sheet, actions are numbered from 1 and 0 means none; `readKeys` turns the
 `ConfigurationManager` holds a model's settings: numbers with limits, presets, and a JSON form you can save and load. It does not build a simulation from them; your code reads the settings and builds the model.
 
 ```javascript
-import { ConfigurationManager } from 'agentjs-core';
+import { ConfigurationManager } from '@prayas_abhinav/agentjs-core';
 
 const config = new ConfigurationManager();
 config.on('config:validation-error', (message) => console.log('refused:', message));
@@ -344,7 +344,7 @@ The sections of a configuration are `simulation`, `agents`, `environment`, `netw
 `ParameterTuner` exists, but it does not run your model: the step that should run a simulation for each setting is a placeholder that waits 100 milliseconds. A parameter sweep is a loop around a function that builds and runs a fresh model for each value:
 
 ```javascript
-import { MovingAgent, ContinuousSpace, RandomScheduler } from 'agentjs-core';
+import { MovingAgent, ContinuousSpace, RandomScheduler } from '@prayas_abhinav/agentjs-core';
 
 // A parameter sweep is a loop: build a fresh model for each value, run it, and record what you measure
 function run(maxSpeed) {
@@ -372,7 +372,7 @@ for (const maxSpeed of [1, 2, 3, 4]) console.log(`maxSpeed ${maxSpeed}: mean dis
 `DataCollector`, `StatisticsEngine` and `ExportManager` are built around a `Simulation` class that the package does not export, and `DataCollector` collects only when that object tells it a step has completed, so they cannot be driven from the exports alone. Collect the numbers you want in your own loop. `TrajectoryExporter` needs only an `AgentManager`:
 
 ```javascript
-import { AgentManager, MovingAgent, TrajectoryExporter } from 'agentjs-core';
+import { AgentManager, MovingAgent, TrajectoryExporter } from '@prayas_abhinav/agentjs-core';
 
 const manager = new AgentManager();
 for (let i = 0; i < 5; i++) manager.addAgent(new MovingAgent(`agent-${i}`, { energy: 100 }, { x: i * 10, y: 0 }));

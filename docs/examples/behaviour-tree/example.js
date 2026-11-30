@@ -8,7 +8,7 @@
 import {
   MovingAgent, ContinuousSpace, RandomScheduler,
   BehaviorTree, SelectorNode, SequenceNode, ConditionNode, ActionNode, NodeStatus,
-} from 'agentjs-core';
+} from '@prayas_abhinav/agentjs-core';
 
 const WIDTH = 600;
 const HEIGHT = 400;

@@ -3,7 +3,7 @@
 // and moves its opinion halfway towards the average of those whose opinion is within TOLERANCE of its own.
 // Shortcuts across the ring decide whether opinions end up in one group or several.
 
-import { BaseAgent, NetworkManager, ConnectionType, RandomScheduler } from 'agentjs-core';
+import { BaseAgent, NetworkManager, ConnectionType, RandomScheduler } from '@prayas_abhinav/agentjs-core';
 
 const COUNT = 40;
 const REACH = 2;         // each point starts connected to this many neighbours on each side of the ring
