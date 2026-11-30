@@ -4,6 +4,9 @@
 import { runModel } from './lib/agentjs.es.js';
 import { generateCode } from './codegen.js';
 import { drawPicture, drawLines, KIND_NAMES, KIND_COLOURS } from './drawing.js';
+// An untrained small model is not exported: its answers come from random weights (Prayas, 30 November 2026: "dysfunctional nsmnum projects should not be exportable").
+const untrainedSmall = () => (cfg().rule || []).some((r) => r.element === 'a small model chooses' && !r.trained);
+const UNTRAINED = 'This model has a small model that is not trained on your keys, so its answers mean nothing. It cannot be exported as a web page or as code until it is.';
 
 const SYN = JSON.parse(document.getElementById('syntax-data').textContent);
 const EXEMPLARS = JSON.parse(document.getElementById('exemplars-data').textContent);
@@ -273,7 +276,7 @@ function showModel() {
   if (tab === 'json') box.textContent = JSON.stringify(c, null, 2);
   else if (tab === 'yaml') box.textContent = window.jsyaml ? window.jsyaml.dump(c, { lineWidth: 100, noRefs: true }) : 'YAML needs js-yaml, which did not load. The JSON tab works.';
   else if (missing().length) box.textContent = '// Finish the model to see its code. Still to decide: ' + missing().join(', ') + '.';
-  else { try { box.textContent = generateCode(c, 'module'); } catch (e) { box.textContent = '// The code cannot be written for this combination: ' + e.message; } }
+  else if (untrainedSmall()) { box.textContent = '// ' + UNTRAINED; } else { try { box.textContent = generateCode(c, 'module'); } catch (e) { box.textContent = '// The code cannot be written for this combination: ' + e.message; } }
 }
 
 // ---------- running ----------
@@ -553,10 +556,11 @@ $('yamlBtn').onclick = () => { if (!need()) return; if (!window.jsyaml) return t
 $('specBtn').onclick = () => { if (need()) { const t = spec(); save(t, fileName('.md', t), 'text/markdown'); } };
 $('pageBtn').onclick = async () => {
   if (!need()) return;
+  if (untrainedSmall()) return toast(UNTRAINED);
   if (missing().length) return toast('Finish the model first. Still to decide: ' + missing().join(', ') + '.');
   try { const t = await webPage(); save(t, fileName('.html', t), 'text/html'); } catch (e) { toast('The web page could not be made: ' + e.message); }
 };
-$('codeBtn').onclick = () => { if (!need()) return; if (missing().length) return toast('Finish the model first. Still to decide: ' + missing().join(', ') + '.'); const t = generateCode(runnable(), 'module'); save(t, 'model.js', 'text/javascript'); };
+$('codeBtn').onclick = () => { if (!need()) return; if (untrainedSmall()) return toast(UNTRAINED); if (missing().length) return toast('Finish the model first. Still to decide: ' + missing().join(', ') + '.'); const t = generateCode(runnable(), 'module'); save(t, 'model.js', 'text/javascript'); };
 $('openBtn').onclick = () => $('openFile').click();
 $('openFile').onchange = async (e) => {
   try { await openText(await e.target.files[0].text()); } catch (err) { toast('That file is not a model saved from taali.'); }
