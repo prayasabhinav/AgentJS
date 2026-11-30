@@ -536,7 +536,7 @@ function showHow() {
       .forEach(([svg, t], i) => { const li = el('li'); li.innerHTML = svg; li.append(el('span', 'n', String(i + 1).padStart(2, '0')), el('p', null, t)); steps.append(li); });
     box.append(steps);
     box.append(el('p', null, 'A rule of “a small model chooses” makes a small model that has not been trained. Its answers come from random weights and mean nothing. A real one is trained on your own keys.'));
-    box.append(el('p', null, 'Models stay in this browser; nothing is sent anywhere, and nothing is counted. The models run with AgentJS 1.2.0.'));
+    box.append(el('p', null, 'Models stay in this browser; nothing is sent anywhere, and nothing is counted. The models run with AgentJS __AGENTJS__.'));
   });
 }
 let toastTimer;

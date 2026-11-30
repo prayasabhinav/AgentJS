@@ -57,7 +57,7 @@ export function generateCode(config, how = 'module') {
       '// To use this file by itself, put it in a web page of your own that has a canvas (a drawing area), load it as a module,',
       '// and after each step() read state() to draw the agents. AgentJS is the code library that does the heavy lifting;',
       '// load it with "npm install @prayas_abhinav/agentjs-core", or from a pinned address such as',
-      '// https://cdn.jsdelivr.net/npm/@prayas_abhinav/agentjs-core@' + '1.2.0' + '/dist/index.es.js' + '.',
+      '// https://cdn.jsdelivr.net/npm/@prayas_abhinav/agentjs-core@__AGENTJS__/dist/index.es.js.',   // the build writes in the version taali ships with
       '', 'import { ' + names.join(', ') + " } from '@prayas_abhinav/agentjs-core';", '');
   } else {
     add('// ' + (config.name || 'A model') + ': an agent-based model written out as plain code, from the blocks you chose.',

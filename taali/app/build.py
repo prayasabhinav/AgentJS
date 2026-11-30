@@ -70,7 +70,9 @@ for k, v in {"VERSION": VERSION, "AGENTJS": AGENTJS, "MARK": mark, "SYNTAX": dat
 out = HERE / "site"
 shutil.rmtree(out, ignore_errors=True); (out / "lib").mkdir(parents=True); (out / "fonts").mkdir()
 (out / "index.html").write_text(page)
-for f in ("app.css", "app.js", "codegen.js", "drawing.js"): shutil.copy(HERE / f, out / f)
+for f in ("app.css", "drawing.js"): shutil.copy(HERE / f, out / f)
+for f in ("app.js", "codegen.js"):   # the AgentJS version they name is the one taali ships with
+    (out / f).write_text((HERE / f).read_text().replace("__AGENTJS__", AGENTJS))
 shutil.copy(CLONE, out / "lib" / "agentjs.es.js"); shutil.copy(HERE / "vendor" / "tf-shim.js", out / "lib"); shutil.copy(HERE / "vendor" / "tf.min.js", out / "lib")
 for f in ("favicon.svg", "icon-32.png", "icon-180.png", "og.png"): shutil.copy(TALI / "brand" / f, out / f)
 shutil.copy(TALI / "brand" / "schibsted-grotesk.woff2", out / "fonts"); shutil.copy(TALI / "brand" / "spline-sans-mono.woff2", out / "fonts")
