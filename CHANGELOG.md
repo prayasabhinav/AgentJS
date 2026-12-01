@@ -1,5 +1,9 @@
 # AgentJS Framework Development Changelog
 
+## taali 0.3.3 — a Help with contents (1 December 2026)
+
+- **taali has a Help** (Prayas, 1 December 2026: *"make detailed help menu and help content for taali"*). The Help button in the header opens thirteen parts behind a contents list: what taali is, the parts of the screen, placing blocks, working on a phone, the eleven slots, the ? drawings, setting the numbers, running and watching, the small model and keying, saving and the files, exemplars, what stays in the browser, and what to do when something does not work. What can change is read where it lives, never copied: the slots and blocks with the syntax's own words, the sliders from the page, the gate's numbers and the moves from `keying.js`, the exemplars from `exemplars.json`. Its text is in `taali/app/help.js`. A contents link scrolls the Help to its part without changing the address; on a phone each part ends with Back to contents. Checked by `tests/browser-tests.mjs helpdoc` at 1600 and 390 wide and by taps in `tests/phone.mjs`.
+
 ## taali 0.3.2 — blocks reach their slots on a phone (1 December 2026)
 
 - **On a phone, a block can now be carried to its slot.** Below 1000 px the slots stacked above the blocks, and a touch drag could not scroll the page: on a 390 × 844 screen the first slot sat at 844 px and the first block at 2,135 px, so no block could be placed by touch. The blocks now wait in a tray along the bottom of the screen (40% of its height at most, under an ink rule, its header kept in sight, Hide folding it to that header), and while a finger carries a block the page scrolls: up when the finger nears the top of the screen, down when it nears the tray's edge after it has first been up in the page. The drop is wherever the finger lifts. Checked in phone emulation (touch, a phone's user agent, a CPU four times slower) at 390 × 844 and 412 × 915 by `taali/app/tests/phone.mjs` (Prayas, 1 December 2026: *"test on phones too"*).

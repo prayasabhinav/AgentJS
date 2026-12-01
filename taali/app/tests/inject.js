@@ -53,6 +53,27 @@
         r.allDrawn = [...document.querySelectorAll('.blocks .block')].every((x) => JSON.parse(document.getElementById('drawings-data').textContent)[x.dataset.part]?.[x.dataset.name]) ? 'yes' : 'NO';
         return out(r);
       }
+      if (mode === 'helpdoc') {   // Help opens, every contents link reaches its part, nothing overflows, and it closes
+        const r = { links: {} };
+        $('#helpBtn').click(); await wait(300);
+        const veil = $('#veil'), box = $('#box');
+        r.opens = !veil.hidden && box.classList.contains('helpdoc');
+        const links = [...box.querySelectorAll('.hnav a')];
+        r.parts = box.querySelectorAll('.hsec').length; r.contents = links.length;
+        for (const a of links) {
+          a.click(); await wait(150);
+          const sec = document.getElementById(a.getAttribute('href').slice(1)), top = Math.round(sec.getBoundingClientRect().top);
+          const atBottom = Math.abs(veil.scrollTop + veil.clientHeight - veil.scrollHeight) < 2;
+          r.links[a.textContent] = top >= -2 && top <= 40 ? 'at top' : atBottom && top < innerHeight - 60 ? 'in view (end of Help)' : 'NOT REACHED: top ' + top;
+        }
+        r.hashUnchanged = location.hash === '';
+        r.overflow = { box: box.scrollWidth - box.clientWidth, page: document.documentElement.scrollWidth - innerWidth, wide: [...box.querySelectorAll('*')].filter((n) => n.getBoundingClientRect().right > box.getBoundingClientRect().right + 1).map((n) => n.tagName + '.' + n.className).slice(0, 5) };
+        r.figures = box.querySelectorAll('.hfig svg').length; r.slotCards = box.querySelectorAll('.hslot').length;
+        box.querySelector('.hnav a[href="#help-slots"]').click(); await wait(200);
+        if (q.get('shot') === 'top') { veil.scrollTop = 0; await wait(100); }
+        if (q.get('close') !== 'no') { box.querySelector('.close').click(); await wait(100); r.closes = veil.hidden; }
+        return out(r);
+      }
       if (mode === 'drawings') {   // a contact sheet of every drawing, as the dialog shows it
         const D = JSON.parse(document.getElementById('drawings-data').textContent);
         const s = document.createElement('div'); s.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:16px;background:var(--sheet)';

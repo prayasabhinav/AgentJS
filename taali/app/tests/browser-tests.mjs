@@ -1,5 +1,5 @@
 // Browser checks, one headless Chrome at a time, driven over the DevTools protocol (ws is borrowed from the AgentJS clone).
-// Usage: node browser-tests.mjs drag | help | drawings | exemplars | io | export | keying | saved | shots
+// Usage: node browser-tests.mjs drag | help | helpdoc | drawings | exemplars | io | export | keying | saved | shots
 // inject.js is added to each page before it loads and writes its findings into the title. Console errors and exceptions are
 // also collected here, independently of the page. Memory in use is read first: Chrome waits while more than 60% is used.
 import { createRequire } from 'node:module';
@@ -90,6 +90,10 @@ if (mode === 'keyshots') for (const [q, name] of [['stop=9', 'sheet'], ['hold=1'
   await page(`${BASE}?test=keying&${q}#nsmnum`, { width: w, height: h, mobile }, async (p) => { const o = await p.finding(300); await wait(1200); await p.shot(path.join(SHOTS, `key-${name}-${tag}.png`)); show(`${name} ${tag}`, o, p.logs); });
 if (mode === 'help') for (const [w, h, tag, mobile] of [[1600, 1000, '1600x1000', false], [400, 860, '400x860', true]])
   await page(BASE + '?test=help', { width: w, height: h, mobile }, async (p) => { const o = await p.finding(); await p.shot(path.join(SHOTS, `help-${tag}.png`)); show(`help ${tag}`, o, p.logs); });
+if (mode === 'helpdoc') for (const [w, h, tag, mobile] of [[1600, 1000, '1600x1000', false], [390, 844, '390x844', true]]) {
+  await page(BASE + '?test=helpdoc', { width: w, height: h, mobile }, async (p) => show(`helpdoc ${tag}`, await p.finding(), p.logs));
+  for (const [q, name] of [['close=no&shot=top', 'top'], ['close=no', 'slots']]) await page(BASE + '?test=helpdoc&' + q, { width: w, height: h, mobile }, async (p) => { await p.finding(); await p.shot(path.join(SHOTS, `helpdoc-${name}-${tag}.png`)); });
+}
 if (mode === 'drawings') await page(BASE + '?test=drawings', { width: 1600, height: 2400 }, async (p) => { const o = await p.finding(); await p.shot(path.join(SHOTS, 'drawings-sheet.png')); show('drawings', o, p.logs); });
 if (mode === 'saved') for (const s of (process.argv[3] ? [process.argv[3]] : SLUGS)) await page(pathToFileURL(path.join(OUT, `${s}.html`)).href + '?test=saved', {}, async (p) => show(s + ' (file://)', await p.finding(), p.logs));
 if (mode === 'shots') for (const s of SLUGS) for (const [w, h, tag, mobile] of [[1600, 1000, '1600x1000', false], [400, 860, '400x860', true]]) {

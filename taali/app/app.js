@@ -2,8 +2,9 @@
 // Rebuilt from ungli's structure (blocks, slots, dropOn, touch drag, a stored list, How it works, exemplars, #slug addresses).
 // A model is one plain object, the config runModel reads. The YAML, the JSON, the code and the running model all come from it.
 import * as lib from './lib/agentjs.es.js';
-import { GATE, ACTIONS, latestKeys, keyCounts, decide, trainAndCheck, applyResult, withKeys, passes, sheetItems, compareRuns } from './keying.js';
+import { GATE, ACTIONS, FOLDS, latestKeys, keyCounts, decide, trainAndCheck, applyResult, withKeys, passes, sheetItems, compareRuns } from './keying.js';
 import { generateCode } from './codegen.js';
+import { helpSections } from './help.js';
 import { drawPicture, drawLines, KIND_NAMES, KIND_COLOURS } from './drawing.js';
 const { runModel } = lib;
 // A small model that the student's keys have not trained, past the gate in keying.js, is not exported (Prayas, 30 November 2026: "dysfunctional nsmnum projects should not be exportable").
@@ -751,11 +752,34 @@ function showHow() {
     box.append(el('p', null, 'Models stay in this browser; nothing is sent anywhere, and nothing is counted. The models run with AgentJS __AGENTJS__.'));
   });
 }
+// Help: a contents list and every part of taali, its text in help.js. A contents link scrolls the dialog to its part, without
+// touching the address (an exemplar's address is #slug).
+function showHelp() {
+  const secs = helpSections({ TYPES, DRAWINGS, DRAW, PARAMS, MOVE_PARAMS, GATE, ACTIONS, FOLDS, EXEMPLARS, AGENTJS: '__AGENTJS__' });
+  const go = (id) => (e) => { e.preventDefault(); const s = $(id); s.scrollIntoView({ block: 'start' }); s.focus({ preventScroll: true }); };
+  dialog((box) => {
+    box.classList.add('helpdoc');
+    const nav = el('nav', 'hnav'); nav.id = 'help-contents'; nav.setAttribute('aria-label', 'Help contents'); nav.tabIndex = -1;
+    const ol = el('ol');
+    for (const s of secs) { const a = el('a', null, s.title); a.href = '#help-' + s.id; a.onclick = go('help-' + s.id); const li = el('li'); li.append(a); ol.append(li); }
+    nav.append(el('h3', null, 'Contents'), ol);
+    const body = el('div', 'hbody');
+    secs.forEach((s, i) => {
+      const sec = el('section', 'hsec'); sec.id = 'help-' + s.id; sec.tabIndex = -1;
+      const h = el('h3'); h.append(el('span', 'n', String(i + 1).padStart(2, '0')), s.title);
+      const d = el('div', 'htext'); d.innerHTML = s.html;
+      const up = el('a', 'hup', 'Back to contents'); up.href = '#help-contents'; up.onclick = go('help-contents');
+      sec.append(h, d, up); body.append(sec);
+    });
+    box.append(el('h2', null, 'Help'), el('p', 'hlead', 'Everything taali does, part by part. Choose a part, or read on.'), nav, body);
+  });
+}
 let toastTimer;
 function toast(t) { const n = $('toast'); n.textContent = t; n.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.hidden = true; }, Math.max(3500, t.length * 55)); }
 
 // ---------- wiring ----------
 $('howBtn').onclick = showHow;
+$('helpBtn').onclick = showHelp;
 $('trayBtn').onclick = () => {   // the tray of blocks on a phone folds to its header and opens again
   const folded = $('blocksPane').classList.toggle('folded'); document.body.classList.toggle('tray-folded', folded);
   $('trayBtn').textContent = folded ? 'Show' : 'Hide'; $('trayBtn').setAttribute('aria-expanded', String(!folded));

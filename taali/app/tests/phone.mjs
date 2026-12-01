@@ -26,7 +26,7 @@ try {
   await S('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await S('Emulation.setUserAgentOverride', { userAgent: DEV.ua });
   await S('Emulation.setCPUThrottlingRate', { rate: 4 });
-  const js = async (e) => (await S('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true })).result.value;
+  const js = async (e) => { const r = await S('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.exceptionDetails ? 'EXCEPTION: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text).split('\n')[0] : r.result.value; };
   const shot = async (name) => { const r = await S('Page.captureScreenshot', { format: 'png' }); writeFileSync(`${out}/${device}-${name}.png`, Buffer.from(r.data, 'base64')); };
   const touch = (type, x, y) => S('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const tap = async (x, y) => { await touch('touchStart', x, y); await sleep(60); await touch('touchEnd', x, y); await sleep(300); };
@@ -96,7 +96,32 @@ try {
   await shot('4-question-dialog');
   const cl = await center('#box .close'); if (cl) await tap(...cl);
 
-  // 4. the model runs: tap Play, and the picture changes
+  // 4. Help, by taps: it opens, each contents link reaches its part and Back to contents returns, nothing overflows, Close closes
+  await js(`scrollTo(0, 0)`); await sleep(300);
+  const hb = await center('#helpBtn'); await tap(...hb);
+  report.helpOpens = await js(`!document.getElementById('veil').hidden && document.getElementById('box').classList.contains('helpdoc')`);
+  report.helpOverflow = await js(`[document.getElementById('box').scrollWidth - document.getElementById('box').clientWidth, document.documentElement.scrollWidth - innerWidth]`);
+  report.helpLinks = {};
+  const n = await js(`document.querySelectorAll('.hnav a').length`);
+  for (let i = 0; i < n; i++) {
+    await js(`document.querySelectorAll('.hnav a')[${i}].scrollIntoView({ block: 'center' })`); await sleep(200);
+    const [x, y, title, id] = await js(`(() => { const a = document.querySelectorAll('.hnav a')[${i}], r = a.getBoundingClientRect(); return [r.x + 12, r.y + r.height / 2, a.textContent, a.getAttribute('href').slice(1)]; })()`);
+    await tap(x, y);
+    const top = await js(`Math.round(document.getElementById('${id}').getBoundingClientRect().top) + 0`);   // + 0: a -0 does not come back by value
+    const end = await js(`(() => { const v = document.getElementById('veil'); return Math.abs(v.scrollTop + v.clientHeight - v.scrollHeight) < 2; })()`);
+    let back = 'no link';
+    const up = await js(`(() => { const u = document.querySelector('#${id} .hup'); if (!u || !u.offsetParent) return null; u.scrollIntoView({ block: 'center' }); const r = u.getBoundingClientRect(); return [r.x + 10, r.y + r.height / 2]; })()`);
+    if (up) { await sleep(200); await tap(...up); const ct = await js(`(() => { const c = document.getElementById('help-contents'); return c ? Math.round(c.getBoundingClientRect().top) + 0 : 'gone: veil ' + document.getElementById('veil').hidden + ', box ' + document.getElementById('box').className + ' ' + (document.querySelector('#box h2')?.textContent); })()`); back = ct >= -2 && ct <= 40 ? 'back' : 'NOT BACK: ' + ct + ' (tapped ' + up.map(Math.round) + ')'; }
+    report.helpLinks[title] = (top >= -2 && top <= 40 ? 'reached' : end && top < innerHeight ? 'reached (end)' : 'NOT REACHED ' + top) + ', ' + back;
+  }
+  await js(`document.querySelector('.hnav a[href="#help-slots"]').scrollIntoView({ block: 'center' })`); await sleep(200);
+  const sl = await js(`(() => { const r = document.querySelector('.hnav a[href="#help-slots"]').getBoundingClientRect(); return [r.x + 12, r.y + r.height / 2]; })()`); await tap(...sl);
+  await shot('5-help');
+  await js(`document.getElementById('veil').scrollTop = 0`); await sleep(200);
+  const hc = await center('#box .close'); await tap(...hc);
+  report.helpCloses = await js(`document.getElementById('veil').hidden`);
+
+  // 5. the model runs: tap Play, and the picture changes
   report.status = await js(`document.getElementById('status').textContent`);
   await js(`document.getElementById('stage').scrollIntoView({ block: 'center' })`); await sleep(300);
   const h = `(() => { const d = document.getElementById('stage').toDataURL(); let x = 0; for (let i = 0; i < d.length; i += 7) x = (x * 31 + d.charCodeAt(i)) | 0; return x; })()`;
@@ -107,7 +132,7 @@ try {
   report.statusAfterPlay = await js(`document.getElementById('status').textContent`);
   await js(`document.getElementById('stage').scrollIntoView({ block: 'start' })`); await sleep(300);
   report.runs = (await js(h)) !== h0 && (await js(`document.getElementById('play').textContent`)) === 'Pause';
-  await shot('5-running');
+  await shot('6-running');
 } catch (e) { report.error = String(e); }
 writeFileSync(`${out}/${device}-report.json`, JSON.stringify(report, null, 1));
 console.log(device, JSON.stringify(report));

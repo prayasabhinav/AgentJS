@@ -129,6 +129,52 @@ footer p { margin: 0 0 4px; }
   .steps li { grid-template-columns: 1fr; }
   .steps li svg { width: 100%; max-width: 260px; }
 }
+/* Help: a contents list beside the parts on a wide screen, above them on a narrow one. The parts are numbered in the mono plum of How
+   it works; the slots are shown as small cards with the slot's plum top edge, as in the middle pane. */
+.box.helpdoc { width: min(960px, 100%); }
+.hlead { color: var(--ink2); }
+.hnav { margin: 8px 0 14px; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+.hnav h3 { font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--plum); margin-bottom: 6px; }
+.hnav ol { margin: 0; padding: 0; list-style: none; counter-reset: h; display: grid; gap: 2px; }
+.hnav li { counter-increment: h; display: grid; grid-template-columns: 2.4em 1fr; align-items: baseline; padding: 3px 0; }
+.hnav li::before { content: counter(h, decimal-leading-zero); font: 700 12px var(--mono); color: var(--plum); }
+.hnav a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; line-height: 1.4; }
+.hnav a:hover, .hnav a:focus-visible { color: var(--teal); text-decoration-color: var(--teal); }
+.hsec { border-top: 1px solid var(--line); padding: 14px 0 10px; scroll-margin-top: 8px; }
+.hsec:focus { outline: none; }
+.hsec > h3 { font-size: 19px; margin-bottom: 8px; display: flex; gap: 10px; align-items: baseline; }
+.hsec > h3 .n { font: 700 13px var(--mono); color: var(--plum); }
+.htext p, .htext li, .htext dd { max-width: 68ch; }
+.htext ul { padding-left: 20px; margin: 4px 0 10px; }
+.htext li { margin-bottom: 3px; }
+.htext code { font: 13px var(--mono); background: var(--paper); padding: 0 4px; border-radius: 3px; }
+.hfig { float: right; width: 210px; margin: 2px 0 10px 16px; }
+.hfig svg { display: block; width: 100%; height: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+.hfig figcaption { font-size: 12px; color: var(--ink2); margin-top: 4px; }
+.hfig svg .a { fill: var(--teal); } .hfig svg .b { fill: var(--plum); } .hfig svg .pane { fill: var(--sheet); stroke: var(--line); }
+.hfig svg .slotd { fill: var(--plum-wash); stroke: var(--plum); stroke-width: 2; } .hfig svg .ar { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.hfig svg .rail, .hfig svg .edge { stroke: var(--line); stroke-width: 2; } .hfig svg .edge { stroke: var(--ink); }
+.hfig svg .la { fill: none; stroke: var(--teal); stroke-width: 3; } .hfig svg .lb { fill: none; stroke: var(--plum); stroke-width: 3; }
+.hfig svg .t { font: 700 15px var(--mono); fill: var(--ink); }
+.hsec::after { content: ""; display: block; clear: both; }
+.hslots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; clear: both; }
+.hslot { border: 1px solid var(--line); border-top: 5px solid var(--plum); border-radius: 6px; padding: 8px 10px; background: var(--sheet); }
+.hslot h4 { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; margin: 0 0 4px; }
+.hslot p { font-size: 13px; margin-bottom: 4px; }
+.hslot .holds { color: var(--ink2); font-size: 12px; }
+.hslot ul { font-size: 13px; padding-left: 18px; margin: 4px 0 0; }
+.htrouble dt { font-weight: 700; margin-top: 10px; }
+.htrouble dd { margin: 2px 0 0 0; color: var(--ink2); }
+.hup { display: inline-block; margin-top: 6px; font-size: 13px; }
+@media (min-width: 820px) {
+  .box.helpdoc { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 22px; }
+  .box.helpdoc > h2, .box.helpdoc > .hlead, .box.helpdoc > .close { grid-column: 1 / -1; }
+  .hnav { grid-column: 1; position: sticky; top: 0; align-self: start; margin-top: 0; }
+  .hbody { grid-column: 2; }
+  .hup { display: none; }
+}
+@media (max-width: 560px) { .hfig { float: none; width: 100%; max-width: 280px; margin: 4px 0 10px; } }
+
 /* On a phone or a narrow tablet the slots stack above the blocks, so the blocks wait in a tray along the bottom of the screen, under an ink
    rule, and a block is carried up into the page (the page scrolls while a finger nears the top, or the tray's edge). Hide folds the tray to
    its header; the page keeps room at its foot so its end is reachable above the tray. */
