@@ -34,6 +34,34 @@
         r.toast = $('#toast').textContent;
         return out(r);
       }
+      if (mode === 'help') {   // every block has a "?", it opens the drawing, and it never drags or places
+        const r = {}, block = (name) => [...document.querySelectorAll('.block')].find((b) => b.dataset.name === name);
+        r.blocks = document.querySelectorAll('.blocks .block').length; r.blockHelps = document.querySelectorAll('.blocks .block .help').length;
+        const slot = $('.slot[data-slot="space"]'); slot.dispatchEvent(dropEvent('dragover', ['space', 'a grid of cells'])); slot.dispatchEvent(dropEvent('drop', ['space', 'a grid of cells']));
+        await wait(100); r.dragEventDrop = chips('space').join() === 'a grid of cells' ? 'placed' : 'NOT PLACED';
+        r.chips = document.querySelectorAll('.slot .chip').length; r.chipHelps = document.querySelectorAll('.slot .chip .help').length;
+        const b = block('wanders'), q = b.querySelector('.help');
+        q.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse' }));
+        const ds = new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }); b.dispatchEvent(ds);
+        r.dragFromHelp = ds.defaultPrevented ? 'refused' : 'STARTED';
+        window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' }));
+        q.click(); await wait(200);
+        const box = $('#box'), svg = box.querySelector('.drawing svg'), rect = svg?.getBoundingClientRect();
+        r.dialog = !$('#veil').hidden && box.querySelector('h2')?.textContent === 'wanders' ? 'open: ' + box.querySelector('.eyebrow').textContent + ' / wanders / ' + box.querySelector('h2 + p').textContent : 'NOT OPEN';
+        r.svg = svg ? Math.round(rect.width) + 'x' + Math.round(rect.height) : 'NO SVG';
+        r.placedByHelp = chips('moving').length === 0 && document.querySelectorAll('.slot .chip').length === r.chips ? 'nothing' : 'PLACED';
+        r.allDrawn = [...document.querySelectorAll('.blocks .block')].every((x) => JSON.parse(document.getElementById('drawings-data').textContent)[x.dataset.part]?.[x.dataset.name]) ? 'yes' : 'NO';
+        return out(r);
+      }
+      if (mode === 'drawings') {   // a contact sheet of every drawing, as the dialog shows it
+        const D = JSON.parse(document.getElementById('drawings-data').textContent);
+        const s = document.createElement('div'); s.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:16px;background:var(--sheet)';
+        for (const [part, els] of Object.entries(D)) for (const [name, svg] of Object.entries(els)) {
+          const c = document.createElement('div'); c.className = 'explain'; c.innerHTML = '<p class="eyebrow">' + part + '</p><b style="font-size:13px">' + name + '</b><div class="drawing">' + svg + '</div>'; s.append(c);
+        }
+        document.body.replaceChildren(s); await wait(300);
+        return out({ drawings: s.children.length });
+      }
       if (mode === 'exemplar') {
         const hist = [hash($('#stage').toDataURL())];
         const status0 = $('#status').textContent;

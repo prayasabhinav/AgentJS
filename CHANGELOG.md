@@ -1,5 +1,9 @@
 # AgentJS Framework Development Changelog
 
+## taali 0.3.1 — a "?" on every block (1 December 2026)
+
+- **Every block in taali has a "?" that opens a drawing of what it means**, in the left pane and on a placed block in a slot, as boardgameBuilder's blocks do (Prayas, 1 December 2026: *"every block / element on this and taali should have a ? button which opens a svg explanation like board game builder"*). The dialog names the element type, the element and the syntax's own description, then the drawing: 39 drawings in `taali/drawings.py`, drawn in the running picture's own marks (a teal circle for the first kind, a plum square for the second, an ochre triangle for the third, hollow while resting) on the stage's paper. The "?" never starts a drag and never places anything. `build.py` refuses an element with no drawing, and a drawing for an element the syntax does not have.
+
 ## 1.4.0 — keying inside taali, and a small model that cannot be exported until its keys have trained it (30 November 2026)
 
 - **taali 0.3.0 trains a small model on the student's own keys, inside the page.** A rule of *a small model chooses* shows a Key step: situations taken from the student's own running model, each in plain words (across, down, opinion, energy, how many neighbours are like it), with a button for each move, one for none and one for skip; nothing is typed, and the number keys work too. The sheet shows no model's answer. The keys are kept in the rule's config, so Save file and Open file carry them in JSON and in YAML; the latest key for a situation wins, and a key can be changed or deleted. After every five new keys the chooser is trained in the browser on the keys alone, from a fixed seed, and measured on keys held out of training (5-fold).

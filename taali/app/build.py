@@ -32,6 +32,15 @@ for ex in exemplars:
             for r in v: check(w, key, r["element"])
         else: check(w, key, v["element"])
 
+# Every element has its drawing, opened by the "?" on its block, and every drawing is of an element the syntax has.
+import sys; sys.dont_write_bytecode = True; sys.path.insert(0, str(TALI)); from drawings import DRAWINGS, svg
+for section, elems in names.items():
+    have = set(DRAWINGS.get(section, {}))
+    if elems - have: raise SystemExit(f"no drawing for {sorted(elems - have)} in '{section}': add one to drawings.py")
+    if have - elems: raise SystemExit(f"drawings.py draws {sorted(have - elems)} in '{section}', which the syntax does not have")
+if set(DRAWINGS) - set(names): raise SystemExit(f"drawings.py has element types the syntax does not: {sorted(set(DRAWINGS) - set(names))}")
+pictures = {s: {e: svg(inner) for e, inner in d.items()} for s, d in DRAWINGS.items()}
+
 # taali runs the library it ships with: the repository's own build (npm run build). AgentJS's list of elements must be the syntax's.
 CLONE = TALI.parent / "dist" / "index.es.js"
 if not CLONE.exists(): raise SystemExit("no dist/index.es.js: run npm run build in the repository first")
@@ -65,7 +74,7 @@ for a, b, need in text:
 data = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
 mark = (TALI / "brand" / "taali-mark.svg").read_text().strip().replace('width="64" height="64"', 'width="40" height="40"')
 page = (HERE / "index.template.html").read_text()
-for k, v in {"VERSION": VERSION, "AGENTJS": AGENTJS, "MARK": mark, "SYNTAX": data(syntax), "EXEMPLARS": data(exemplars)}.items():
+for k, v in {"VERSION": VERSION, "AGENTJS": AGENTJS, "MARK": mark, "SYNTAX": data(syntax), "EXEMPLARS": data(exemplars), "DRAWINGS": data(pictures)}.items():
     page = page.replace("{{" + k + "}}", v)
 out = HERE / "site"
 shutil.rmtree(out, ignore_errors=True); (out / "lib").mkdir(parents=True); (out / "fonts").mkdir()
@@ -76,4 +85,4 @@ for f in ("app.js", "codegen.js", "keying.js"):   # the AgentJS version they nam
 shutil.copy(CLONE, out / "lib" / "agentjs.es.js"); shutil.copy(HERE / "vendor" / "tf-shim.js", out / "lib"); shutil.copy(HERE / "vendor" / "tf.min.js", out / "lib")
 for f in ("favicon.svg", "icon-32.png", "icon-180.png", "og.png"): shutil.copy(TALI / "brand" / f, out / f)
 shutil.copy(TALI / "brand" / "schibsted-grotesk.woff2", out / "fonts"); shutil.copy(TALI / "brand" / "spline-sans-mono.woff2", out / "fonts")
-print(f"built taali {VERSION}: {len(exemplars)} exemplars, {sum(len(t['elements']) for t in syntax['element_types'])} blocks; edges: " + "; ".join(report))
+print(f"built taali {VERSION}: {len(exemplars)} exemplars, {sum(len(t['elements']) for t in syntax['element_types'])} blocks, each with a drawing; edges: " + "; ".join(report))

@@ -14,6 +14,7 @@ const UNTRAINED = 'Not exported yet: the small model has not been trained on you
 const SYN = JSON.parse(document.getElementById('syntax-data').textContent);
 const EXEMPLARS = JSON.parse(document.getElementById('exemplars-data').textContent);
 const TYPES = SYN.element_types;
+const DRAWINGS = JSON.parse(document.getElementById('drawings-data').textContent);   // one drawing per element, from drawings.py
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const button = (text, cls, fn, title) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; if (title) b.title = title; return b; };
@@ -135,7 +136,7 @@ function dropOn(v, part, name) {
 }
 function mouseDrag(c, part, name) {
   c.draggable = true;
-  c.ondragstart = (e) => { e.dataTransfer.setData('text/plain', JSON.stringify([part, name])); e.dataTransfer.effectAllowed = 'copy'; };
+  c.ondragstart = (e) => { if (helpHeld) { e.preventDefault(); return; } e.dataTransfer.setData('text/plain', JSON.stringify([part, name])); e.dataTransfer.effectAllowed = 'copy'; };
 }
 function touchDrag(c, part, name) {
   c.onpointerdown = (e) => {
@@ -156,6 +157,24 @@ function touchDrag(c, part, name) {
     move(e); addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
   };
 }
+// The "?" on a block, in the left pane and in a slot, as on boardgameBuilder's blocks: it opens the element's drawing and what it
+// means, and never starts a drag or places anything.
+let helpHeld = false;
+addEventListener('pointerup', () => { helpHeld = false; }); addEventListener('dragend', () => { helpHeld = false; });
+function help(part, name) {
+  const q = button('?', 'help', (e) => { e.stopPropagation(); e.preventDefault(); explain(part, name); }, 'What does “' + name + '” mean?');
+  q.draggable = false; q.setAttribute('aria-label', 'What “' + name + '” means');
+  q.onpointerdown = (e) => { e.stopPropagation(); helpHeld = true; };
+  return q;
+}
+function explain(part, name) {
+  const type = TYPES.find((t) => t.name === part), x = type.elements.find((e) => e.name === name);
+  dialog((box) => {
+    box.classList.add('explain');
+    const fig = el('div', 'drawing'); fig.innerHTML = DRAWINGS[part][name];
+    box.append(el('p', 'eyebrow', part), el('h2', null, name), el('p', null, x.description), fig);
+  });
+}
 function catchDrops(v) {
   v.ondragover = (e) => { e.preventDefault(); v.classList.add('over'); };
   v.ondragleave = () => v.classList.remove('over');
@@ -174,7 +193,7 @@ function blocks() {
     g.append(h, el('p', 'what', t.description));
     for (const x of t.elements) {
       const b = el('div', 'block'); b.title = x.description; b.dataset.part = t.name; b.dataset.name = x.name;
-      b.append(el('b', null, x.name), el('span', null, x.description));
+      b.append(el('b', null, x.name), el('span', null, x.description), help(t.name, x.name));
       mouseDrag(b, t.name, x.name); touchDrag(b, t.name, x.name);
       g.append(b);
     }
@@ -191,7 +210,7 @@ function slots() {
     const h = el('h3'); h.append(el('span', null, t.name), el('em', t.need, t.need === 'essential' ? 'essential' : 'optional'));
     s.append(h, el('p', 'holds', t.holds + (t.helps ? ' · ' + t.helps : '')));
     const body = el('div', 'placed');
-    const chip = (text, undo) => { const d = el('div', 'chip'); d.append(el('span', null, text), button('×', 'x', undo, 'Take this block out')); return d; };
+    const chip = (text, undo) => { const d = el('div', 'chip'); d.append(el('span', null, text), help(t.name, text), button('×', 'x', undo, 'Take this block out')); return d; };
     if (t.name === 'moving') {
       for (const k of kindsOf()) {
         const z = el('div', 'zone'); z.dataset.slot = 'moving'; z.dataset.kind = k.name; catchDrops(z);
