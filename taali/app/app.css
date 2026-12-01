@@ -129,6 +129,22 @@ footer p { margin: 0 0 4px; }
   .steps li { grid-template-columns: 1fr; }
   .steps li svg { width: 100%; max-width: 260px; }
 }
+/* On a phone or a narrow tablet the slots stack above the blocks, so the blocks wait in a tray along the bottom of the screen, under an ink
+   rule, and a block is carried up into the page (the page scrolls while a finger nears the top, or the tray's edge). Hide folds the tray to
+   its header; the page keeps room at its foot so its end is reachable above the tray. */
+.trayhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.trayhead h2 { margin: 0; }
+.tray-toggle { display: none; }
+@media (max-width: 1000px) {
+  body { padding-bottom: 42vh; }
+  body.tray-folded { padding-bottom: 64px; }
+  .app > .blocks { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 56px;
+    border: 0; border-top: 2px solid var(--ink); box-shadow: 0 -6px 18px rgba(29, 27, 36, .18); padding: 0 14px calc(12px + env(safe-area-inset-bottom)); }
+  .trayhead { position: sticky; top: 0; z-index: 1; background: var(--sheet); border-bottom: 1px solid var(--line); padding: 8px 0; margin-bottom: 4px; }
+  .tray-toggle { display: inline-block; min-height: 40px; }
+  .blocks.folded > :not(.trayhead) { display: none; }
+  .blocks.folded .trayhead { border-bottom: 0; }
+}
 @media (max-width: 520px) {
   header { padding: 8px 14px; } .app > * { padding: 12px 14px 22px; } .brand b { font-size: 26px; }
   .slots { grid-template-columns: minmax(0, 1fr); }

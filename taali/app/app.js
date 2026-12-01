@@ -138,23 +138,35 @@ function mouseDrag(c, part, name) {
   c.draggable = true;
   c.ondragstart = (e) => { if (helpHeld) { e.preventDefault(); return; } e.dataTransfer.setData('text/plain', JSON.stringify([part, name])); e.dataTransfer.effectAllowed = 'copy'; };
 }
+// On a phone the blocks wait in a tray along the bottom and the slots are up in the page, so while a finger carries a block the page
+// scrolls: near the top of the screen it scrolls up, and near the tray's top edge (the window's foot when there is no tray) it scrolls
+// down, but only once the finger has been up in the page, because leaving the tray crosses that edge. The drop is wherever the finger
+// lifts.
 function touchDrag(c, part, name) {
   c.onpointerdown = (e) => {
     if (e.pointerType === 'mouse') return;
     e.preventDefault();
     const ghost = c.cloneNode(true); ghost.classList.add('ghost'); document.body.append(ghost);
-    let over = null;
-    const move = (ev) => {
-      ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
-      ghost.hidden = true; const v = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-slot]'); ghost.hidden = false;
-      if (over !== v) { over?.classList.remove('over'); v?.classList.add('over'); over = v; }
+    let over = null, x = e.clientX, y = e.clientY, beenUp = false, live = true;
+    const slotAt = () => { ghost.hidden = true; const v = document.elementFromPoint(x, y)?.closest('[data-slot]'); ghost.hidden = false; return v; };
+    const mark = () => { const v = slotAt(); if (over !== v) { over?.classList.remove('over'); v?.classList.add('over'); over = v; } };
+    const move = (ev) => { x = ev.clientX; y = ev.clientY; ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; mark(); };
+    const foot = () => { const tray = $('blocksPane'); return getComputedStyle(tray).position === 'fixed' && !tray.classList.contains('folded') ? tray.getBoundingClientRect().top : innerHeight; };
+    const scroll = () => {
+      if (!live) return;
+      const edge = foot(); if (y < edge - 90) beenUp = true;
+      const dy = y < 70 ? -Math.ceil((70 - y) / 4) : beenUp && y > edge - 60 ? Math.ceil((y - edge + 60) / 4) : 0;
+      if (dy) { scrollBy(0, dy); mark(); }
+      requestAnimationFrame(scroll);
     };
     const end = (ev) => {
-      removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+      live = false; removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+      if (ev.type === 'pointerup') { x = ev.clientX; y = ev.clientY; }
+      const v = ev.type === 'pointerup' ? slotAt() : null;
       ghost.remove(); over?.classList.remove('over');
-      if (ev.type === 'pointerup' && over) dropOn(over, part, name);
+      if (v) dropOn(v, part, name);
     };
-    move(e); addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    move(e); addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end); requestAnimationFrame(scroll);
   };
 }
 // The "?" on a block, in the left pane and in a slot, as on boardgameBuilder's blocks: it opens the element's drawing and what it
@@ -744,6 +756,10 @@ function toast(t) { const n = $('toast'); n.textContent = t; n.hidden = false; c
 
 // ---------- wiring ----------
 $('howBtn').onclick = showHow;
+$('trayBtn').onclick = () => {   // the tray of blocks on a phone folds to its header and opens again
+  const folded = $('blocksPane').classList.toggle('folded'); document.body.classList.toggle('tray-folded', folded);
+  $('trayBtn').textContent = folded ? 'Show' : 'Hide'; $('trayBtn').setAttribute('aria-expanded', String(!folded));
+};
 $('exemplarsBtn').onclick = showExemplars;
 $('mineBtn').onclick = showMine;
 $('newBtn').onclick = () => { location.hash = ''; load({}); };

@@ -1,5 +1,9 @@
 # AgentJS Framework Development Changelog
 
+## taali 0.3.2 — blocks reach their slots on a phone (1 December 2026)
+
+- **On a phone, a block can now be carried to its slot.** Below 1000 px the slots stacked above the blocks, and a touch drag could not scroll the page: on a 390 × 844 screen the first slot sat at 844 px and the first block at 2,135 px, so no block could be placed by touch. The blocks now wait in a tray along the bottom of the screen (40% of its height at most, under an ink rule, its header kept in sight, Hide folding it to that header), and while a finger carries a block the page scrolls: up when the finger nears the top of the screen, down when it nears the tray's edge after it has first been up in the page. The drop is wherever the finger lifts. Checked in phone emulation (touch, a phone's user agent, a CPU four times slower) at 390 × 844 and 412 × 915 by `taali/app/tests/phone.mjs` (Prayas, 1 December 2026: *"test on phones too"*).
+
 ## taali 0.3.1 — a "?" on every block (1 December 2026)
 
 - **Every block in taali has a "?" that opens a drawing of what it means**, in the left pane and on a placed block in a slot, as boardgameBuilder's blocks do (Prayas, 1 December 2026: *"every block / element on this and taali should have a ? button which opens a svg explanation like board game builder"*). The dialog names the element type, the element and the syntax's own description, then the drawing: 39 drawings in `taali/drawings.py`, drawn in the running picture's own marks (a teal circle for the first kind, a plum square for the second, an ochre triangle for the third, hollow while resting) on the stage's paper. The "?" never starts a drag and never places anything. `build.py` refuses an element with no drawing, and a drawing for an element the syntax does not have.
