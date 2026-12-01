@@ -1,5 +1,9 @@
 # AgentJS Framework Development Changelog
 
+## 1.4.1 — the package carries taali 0.3.3 (1 December 2026)
+
+- The library is unchanged. The taali bundled in the package moves from 0.3.0 to 0.3.3: a "?" with a drawing on every block, blocks that reach their slots by touch on a phone, and a Help with a contents list (the three entries below).
+
 ## taali 0.3.3 — a Help with contents (1 December 2026)
 
 - **taali has a Help** (Prayas, 1 December 2026: *"make detailed help menu and help content for taali"*). The Help button in the header opens thirteen parts behind a contents list: what taali is, the parts of the screen, placing blocks, working on a phone, the eleven slots, the ? drawings, setting the numbers, running and watching, the small model and keying, saving and the files, exemplars, what stays in the browser, and what to do when something does not work. What can change is read where it lives, never copied: the slots and blocks with the syntax's own words, the sliders from the page, the gate's numbers and the moves from `keying.js`, the exemplars from `exemplars.json`. Its text is in `taali/app/help.js`. A contents link scrolls the Help to its part without changing the address; on a phone each part ends with Back to contents. Checked by `tests/browser-tests.mjs helpdoc` at 1600 and 390 wide and by taps in `tests/phone.mjs`.
