@@ -28,20 +28,20 @@ export function helpSections({ TYPES, DRAWINGS, DRAW, PARAMS, MOVE_PARAMS, GATE,
       <p>The models run with AgentJS ${esc(AGENTJS)}, a library for agent-based models, and the blocks follow the agent-based model syntax on SYNTAX. What a block cannot say (equations about whole groups, a single agent alone, agents that write sentences, fitting a model to real data) is outside taali.</p>` },
     { id: 'screen', title: 'The parts of the screen', html: `
       <p><b>Blocks</b>, on the left, wait in eleven groups, one for each slot. On a phone they sit in a tray along the bottom of the screen.</p>
-      <p><b>The model</b>, in the middle: the picture of the model running, with Play, Step and Reset under it and a line saying what the model is doing or what it still needs. Under that are the eleven slots.</p>
+      <p><b>In the middle</b>, under the model's name: the picture of the model running, with Play, Step and Reset under it and a line saying what the model is doing or what it still needs. Under that are the eleven slots.</p>
       <p><b>Numbers, Watching and The model</b>, on the right: the sliders for the blocks you have placed, the charts you asked for, and the model written out as YAML, JSON and code. That last part is read-only; it is written from the blocks.</p>
       <p>The buttons at the top open this Help, How it works, the Exemplars and My models, start a New model, and save or open files.</p>` },
     { id: 'placing', title: 'Placing blocks', html: `
       ${fig(DRAW.drag, 'A block is dragged onto its slot.')}
       <p>Press on a block, drag it onto its slot and let go. That is the only way to place one: a click or a double click places nothing.</p>
       <p>Each block belongs to one slot. Dropped anywhere else it is turned away, and a message says where it belongs. The × on a placed block takes it out again.</p>
-      <p>Most slots hold one block, and a new one replaces the old. <b>rule</b> and <b>watching</b> hold several, though not the same one twice. <b>moving</b> is different again: once the kinds of agent are decided it shows one place for each kind, and a moving block goes onto the kind it is for. Until then it says to decide the kinds of agent first.</p>` },
+      <p>Most slots hold one block, and a new one replaces the old. <b>rule</b> and <b>watching</b> hold several, though not the same one twice. <b>moving</b> is different again: once a block is in <b>kinds of agent</b> it shows one place for each kind, and a moving block goes onto the kind it is for. Until then it says “decide the kinds of agent first”.</p>` },
     { id: 'phone', title: 'On a phone', html: `
       ${fig(TRAY, 'The block is carried up from the tray into the page.')}
       <p>On a phone, and on a tablet held upright, the blocks wait in a tray along the bottom. Scroll the tray to find a block, then carry it up with your finger to its slot. While you carry it the page scrolls: up when your finger nears the top of the screen, down when it comes back near the tray's edge. The block lands wherever you lift your finger.</p>
       <p><b>Hide</b> folds the tray down to its header so you can see the whole page, and <b>Show</b> opens it again.</p>` },
     { id: 'slots', title: 'The eleven slots', html: `
-      <p>A model runs once every essential slot has a block: ${list(essential)}. The optional ones change how it runs but are not needed. The words for each slot and block below are the syntax's own.</p>
+      <p>A model runs once every essential slot has a block: ${list(essential)}. The optional ones change how it runs but are not needed. The words for each slot and block below come from the agent-based model syntax on SYNTAX.</p>
       <div class="hslots">${slotEntries}</div>` },
     { id: 'drawings', title: 'The ? on a block', html: `
       ${fig(DRAWINGS.moving.wanders, 'The drawing for “wanders”.')}
@@ -58,7 +58,7 @@ export function helpSections({ TYPES, DRAWINGS, DRAW, PARAMS, MOVE_PARAMS, GATE,
       <p>Until every essential slot is filled, the line under the picture names the slots still to decide. Some blocks need others: <b>too few like me, so I move</b>, for instance, needs <b>moves to an empty cell when unhappy</b> in moving for at least one kind it covers. When a combination cannot run, the line says why.</p>
       <p><b>Play</b> runs the model and turns into <b>Pause</b>. <b>Step</b> runs one step. <b>Reset</b> starts the run again. Press Play after a model has ended and it starts again.</p>
       ${fig(DRAW.watch, 'A chart for each kind over time.')}
-      <p>What you see is what you put under <b>watching</b>. <b>the picture</b> draws the space each step, with each kind in its own colour and shape; without it the picture stays empty. When a rule is <b>meet halfway</b>, agents are coloured by opinion instead, teal at 0 and plum at 1. The other watching blocks each add a chart on the right: how many of each kind, how mixed the neighbourhoods are (the share of like neighbours, on average), or how far opinions are spread (highest minus lowest). The last two also put their number on the line under the picture, beside the step and the count of agents.</p>` },
+      <p>The picture and the charts show only what you put under <b>watching</b>. <b>the picture</b> draws the space each step, with each kind in its own colour and shape; without it the picture stays empty. When a rule is <b>meet halfway</b>, agents are coloured by opinion instead, teal at 0 and plum at 1. The other watching blocks each add a chart on the right: how many of each kind, how mixed the neighbourhoods are (the share of like neighbours, on average), or how far opinions are spread (highest minus lowest). The last two also put their number on the line under the picture, beside the step and the count of agents.</p>` },
     { id: 'keying', title: 'A small model, and keying it', html: `
       ${fig(DRAWINGS.rule['a small model chooses'], 'The small model picks a move from a list, or none.')}
       <p>The rule <b>a small model chooses</b> puts a small model inside each agent. It reads four things: where the agent is across and down, its opinion, and the share of its neighbours that are like it. From those it picks a move (${ACTIONS.map(esc).join(', ')}) or none, and code makes the move. It starts untrained, so at first its moves mean nothing.</p>
@@ -68,10 +68,10 @@ export function helpSections({ TYPES, DRAWINGS, DRAW, PARAMS, MOVE_PARAMS, GATE,
       <ul>
         <li>at least ${GATE.minKeys} keys in all;</li>
         <li>at least ${GATE.minPerAction} for each move;</li>
-        <li>on keys held out of its training (${FOLDS} rounds, each time keeping a fifth of the keys out), it agrees with you at least ${Math.round(GATE.overMajority * 100)} points more often than always giving your commonest key would;</li>
+        <li>on keys held out of its training (${FOLDS} rounds, each time keeping a fifth of the keys out), it agrees with you at least ${Math.round(GATE.overMajority * 100)} points more often than giving, every time, the key you used most would;</li>
         <li>and at least ${Math.round(GATE.overUntrained * 100)} points more often than the same small model untrained.</li>
       </ul>
-      <p>After each training, bars show the three scores, and the line under them says Passed or what is still missing. After it passes, <b>Compare runs</b> runs your model twice from the same start for 60 steps, once untrained and once trained, and shows the two pictures with how many agents moved in a step.</p>
+      <p>After each training, three bars show how often each agrees with keys it was not trained on: <b>Your small model</b>, <b>Commonest key</b> and <b>Untrained</b>. The line under them says Passed or what is still missing. After it passes, <b>Compare runs</b> runs your model twice from the same start for 60 steps, once untrained and once trained, and shows the two pictures with how many agents moved in a step.</p>
       <p>The keys are kept inside the model, so Save file and Open file carry them.</p>` },
     { id: 'saving', title: 'Saving, opening and the files', html: `
       ${fig(DRAW.save, 'The same model as a file, a page or code.')}
@@ -89,18 +89,18 @@ export function helpSections({ TYPES, DRAWINGS, DRAW, PARAMS, MOVE_PARAMS, GATE,
       <p><b>Exemplars</b> opens ${EXEMPLARS.length} models, each from an example on the AgentJS site, made from blocks: ${EXEMPLARS.map((x) => `<b>${esc(x.name)}</b>`).join(', ')}. Opening one puts its blocks in place. Every one runs, and you can change any of it.</p>
       <p>Each also has its own address: taali's address followed by # and its short name (${EXEMPLARS.map((x) => '<code>#' + esc(x.slug) + '</code>').join(', ')}), so a link can open it directly.</p>` },
     { id: 'privacy', title: 'What stays in your browser', html: `
-      <p>Your models and your keys stay in this browser, and in the files you save. Nothing is sent anywhere, and nothing is counted: taali keeps no record of who uses it.</p>
+      <p>Your models and your keys stay in this browser, and in the files you save. Nothing you make or key is sent anywhere, and nothing is counted: taali keeps no record of who uses it.</p>
       <p>Clearing this browser's data for the site removes My models, and a private window may not keep them at all. Save a file to keep a model anywhere else.</p>` },
     { id: 'trouble', title: 'When something does not work', html: `
       <dl class="htrouble">
         <dt>A click does nothing.</dt><dd>Blocks are placed only by dragging. Press, drag onto the slot, let go.</dd>
         <dt>“That block belongs in …”</dt><dd>It was dropped on another slot. The message names the right one.</dd>
-        <dt>“Drop a moving block on one of the kinds in the moving slot.”</dt><dd>Moving blocks go onto a kind's own place inside the moving slot. Decide the kinds of agent first.</dd>
-        <dt>“That rule is already in.” or “That is already being watched.”</dt><dd>rule and watching hold several blocks, but each only once.</dd>
+        <dt>“Drop a moving block on one of the kinds in the moving slot.”</dt><dd>Moving blocks go onto a kind's own place inside the moving slot. Put a block in <b>kinds of agent</b> first.</dd>
+        <dt>“That rule is already in.” or “That is already being watched.”</dt><dd><b>rule</b> and <b>watching</b> hold several blocks, but each block only once.</dd>
         <dt>“Still to decide: …”</dt><dd>An essential slot is empty. The list names them.</dd>
         <dt>“This combination cannot run: …”</dt><dd>Two blocks do not work together as placed. The message says what is missing; often it is a moving block that a rule needs.</dd>
         <dt>Web page or model.js says “Finish the model first” or “Not exported yet”.</dt><dd>Fill every essential slot. With a small model, key situations until the bars say Passed.</dd>
-        <dt>“That file is not a model saved from taali.”</dt><dd>Open file reads JSON or YAML saved from taali; the file must have at least a space and the kinds of agent.</dd>
+        <dt>“That file is not a model saved from taali.”</dt><dd>Open file reads JSON or YAML saved from taali; the file must have at least a <b>space</b> block and a <b>kinds of agent</b> block.</dd>
         <dt>“This browser would not keep the model.”</dt><dd>The browser is refusing to store anything, often in a private window. Use Save file.</dd>
         <dt>The YAML tab or Save YAML does not work.</dt><dd>YAML is written by a small library the page fetches when it loads. Without a connection it may not arrive; the JSON tab and Save file still work.</dd>
         <dt>On a phone, the blocks have gone.</dt><dd>The tray is folded. Press Show at the bottom of the screen.</dd>

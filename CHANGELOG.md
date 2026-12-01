@@ -1,5 +1,9 @@
 # AgentJS Framework Development Changelog
 
+## taali 0.3.4 — the Help after a cold read (1 December 2026)
+
+- Eleven changes to the Help's wording after a cold read: the middle pane is no longer also called "The model", the moving slot's message is quoted as the page shows it, the three bars are named as they are labelled, and the privacy line says what it covers (what you make and key), since the page fetches its YAML library from a public address.
+
 ## 1.4.1 — the package carries taali 0.3.3 (1 December 2026)
 
 - The library is unchanged. The taali bundled in the package moves from 0.3.0 to 0.3.3: a "?" with a drawing on every block, blocks that reach their slots by touch on a phone, and a Help with a contents list (the three entries below).
