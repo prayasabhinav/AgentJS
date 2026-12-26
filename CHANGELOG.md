@@ -1,5 +1,14 @@
 # AgentJS Framework Development Changelog
 
+## 1.4.4 — the package carries taali 0.3.6 (26 December 2026)
+
+- The library is unchanged. The taali bundled in the package moves to 0.3.6, whose check also asks whether the small model says none where the keys do (the entry below).
+
+## taali 0.3.6 — a small model must say none where the keys do (26 December 2026)
+
+- **Nones are checked too.** Where at least 5 keys are none, the small model must answer none for at least half of them. Before, one that hardly ever said none could pass on its moves alone. The page gives the count, and says so when there are too few to tell.
+- A model that passed before can still be exported, and the page says it passed an earlier check.
+
 ## 1.4.3 — the package carries taali 0.3.5 (26 December 2026)
 
 - The library is unchanged. The taali bundled in the package moves to 0.3.5, whose check refuses more models that only guess (the entry below).

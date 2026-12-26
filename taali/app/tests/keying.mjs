@@ -62,6 +62,12 @@ const label = rng(77), hidden = noise(120, 9).map((x, i) => (i % 2 ? { ...x, fea
 const h = await trainAndCheck(hidden, lib);
 check(`easy nones and guessed moves are refused (${Math.round(h.scores.trained * 100)}% in all, ${Math.round(h.scores.named.trained * 100)}% on the moves)`, !h.gate.overNamed && !h.gate.passed);
 check('a model measured before 0.3.5 keeps its result', decide(keyCounts(set(10, 10, 10, 10), 4), good).passed);
+// from 0.3.6: a model that hardly ever says none is refused
+for (const seed of [1, 4]) {
+  const few = clear(80, seed).map((x, i) => (i % 8 ? x : { ...x, key: 0 })), r = await trainAndCheck(few, lib), { enoughNone, passed: p, ...others } = r.gate;
+  check(`10 nones that look like the moves are not hidden by the moves (${Math.round(r.scores.nones.right * 10)} of 10 came out none, ${Math.round(r.scores.trained * 100)}% in all)`, others.overMajority && others.overUntrained && others.overNamed && !enoughNone && !p);
+}
+check('nones it can tell are counted right', h.scores.nones.right > 0.9);
 const again = await trainAndCheck(clear(60, 1), lib);
 check('the same keys give the same weights and scores twice', JSON.stringify(again.weights) === JSON.stringify(clearResult.weights) && JSON.stringify(again.scores) === JSON.stringify(clearResult.scores));
 check('too few keys are not trained at all: the gate fails on the count and says so', await (async () => { const r = await trainAndCheck(clear(20, 2), lib); return !r.gate.passed && r.weights === null && r.scores === null && !r.gate.enoughKeys; })());

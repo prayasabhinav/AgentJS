@@ -456,12 +456,14 @@ function progress() {
     }
     box.append(bars, el('p', 'quiet', 'How often each agrees with keys it was not trained on; “commonest key” always gives the key you gave most (' + now.folds + ' rounds, each time keeping a fifth of your keys out). Yours must be at least ' + Math.round(GATE.overMajority * 100) + ' points above both of the others.'));
     if (now.named) box.append(el('p', 'quiet', 'On the ' + now.named.keys + ' keys that are moves: your small model ' + pc(now.named.trained) + ', always giving the commonest move ' + pc(now.named.majority) + '. It must be ' + Math.round(GATE.overMajority * 100) + ' points above there too, because a model could otherwise pass by getting the easy nones right and guessing the rest.'));
+    if (now.nones) box.append(el('p', 'quiet', 'You keyed ' + now.nones.keys + (now.nones.keys === 1 ? ' situation' : ' situations') + ' as “none”, and your small model said “none” for ' + Math.round(now.nones.right * now.nones.keys) + ' of them. ' + (now.nones.keys < GATE.minPerAction ? 'At least ' + GATE.minPerAction + ' are needed to check this.' : 'It needs at least half, or it will move agents that should stay where they are.')));
   }
   const verdict = el('p', 'verdict');
   if (checking) verdict.textContent = 'Checking against keys held out of training…';
-  else if (gate.passed && now.named === undefined) verdict.textContent = 'Passed an earlier check, which sometimes let a guessing model through. It can still be exported. Press Check now to check it by the present one.';
+  else if (gate.passed && (now.named === undefined || (now.nones === undefined && counts.none >= GATE.minPerAction))) verdict.textContent = 'Passed an earlier check, which sometimes let a guessing model through. It can still be exported. Press Check now to check it by the present one.';
   else if (gate.passed) { verdict.classList.add('ok'); verdict.textContent = 'Passed. The small model agrees with your keys far more than chance, so this model can be exported.'; }
   else if (!gate.enoughKeys || !gate.enoughPerAction) verdict.textContent = 'Not yet. Key ' + (gate.moreKeys ? gate.moreKeys + ' more situations' : 'the moves that are short') + ', and use every move.';
+  else if (now && gate.overMajority && gate.overUntrained && gate.overNamed) verdict.textContent = 'Not yet. It missed most of the situations you keyed as “none”, so it would move those agents. Key more situations as “none”, of the different kinds it will meet.';
   else if (now) verdict.textContent = 'Not yet. The small model does not agree with your keys enough above ' + (gate.overMajority && gate.overUntrained ? 'the commonest move' : 'the others') + '. Key more situations, and give similar situations the same key.';
   else verdict.textContent = 'Enough keys. The check runs after every five new keys, or press Check now.';
   if (!gate.passed) verdict.classList.add('no');

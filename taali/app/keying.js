@@ -8,6 +8,7 @@ export const GATE = {
   minPerAction: 5,      // keys for each action in the list
   overMajority: 0.2,    // held-out agreement must beat always answering the most common key by this much (20 points)
   overUntrained: 0.2,   // and beat an untrained chooser by this much
+  noneRight: 0.5,       // where at least minPerAction keys are none, this share of them must come out none
 };
 export const ACTIONS = ['up', 'down', 'left', 'right'];   // the places in the small model's list, as runModel's CHOICES have them
 export const FOLDS = 5;                                   // agreement is measured on keys held out of training, 5-fold
@@ -39,7 +40,9 @@ export function decide(counts, scores) {
   // A model can get every easy none right and guess among the actions, and its total hides that. scores.named is missing on models
   // measured before 0.3.5, and null where no key is none.
   const named = scores?.named, overNamed = !named || named.trained - named.majority >= GATE.overMajority - 1e-9;
-  return { passed: enoughKeys && enoughPerAction && overMajority && overUntrained && overNamed, enoughKeys, enoughPerAction, moreKeys, needPerAction, overMajority, overUntrained, overNamed };
+  // A model that hardly ever says none passes on its moves alone. scores.nones is missing on models measured before 0.3.6.
+  const nones = scores?.nones, enoughNone = !nones || nones.keys < GATE.minPerAction || nones.right >= GATE.noneRight;
+  return { passed: enoughKeys && enoughPerAction && overMajority && overUntrained && overNamed && enoughNone, enoughKeys, enoughPerAction, moreKeys, needPerAction, overMajority, overUntrained, overNamed, enoughNone };
 }
 
 // ---- training and measuring ----
@@ -77,7 +80,8 @@ export async function trainAndCheck(list, lib) {
   // actions were nearly even, and guessing could beat it.
   const most = Math.max(...counts.perAction), acted = keys.length - counts.none;
   const named = counts.none ? { trained: namedRight / acted, majority: most / acted, keys: acted } : null;
-  const scores = { trained: trained / keys.length, majority: Math.max(most, counts.none) / keys.length, named, untrained: untrained / keys.length, folds: FOLDS, keys: keys.length };
+  const nones = counts.none ? { keys: counts.none, right: (trained - namedRight) / counts.none } : null;
+  const scores = { trained: trained / keys.length, majority: Math.max(most, counts.none) / keys.length, named, nones, untrained: untrained / keys.length, folds: FOLDS, keys: keys.length };
   return { keys, counts, scores, gate: decide(counts, scores), weights };
 }
 
