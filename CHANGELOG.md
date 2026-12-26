@@ -1,5 +1,15 @@
 # AgentJS Framework Development Changelog
 
+## 1.4.3 — the package carries taali 0.3.5 (26 December 2026)
+
+- The library is unchanged. The taali bundled in the package moves to 0.3.5, whose check refuses more models that only guess (the entry below).
+
+## taali 0.3.5 — the check refuses more models that only guess (26 December 2026)
+
+- **"Commonest key" is its share of all the keys.** Counted fold by fold, it came out far below its share when the moves were nearly even, so guessing could beat it.
+- **Nones cannot hide guessing.** Where some keys are none, the small model must also be 20 points above always giving the commonest move, on the keys that are moves.
+- The margins are unchanged. A model that passed before can still be exported, and the page says it passed an earlier check.
+
 ## 1.4.2 — the package carries taali 0.3.4 (1 December 2026)
 
 - The library is unchanged. The taali bundled in the package moves to 0.3.4, whose Help was reworded after a cold read (the entry below).

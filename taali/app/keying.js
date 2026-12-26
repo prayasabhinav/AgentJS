@@ -36,7 +36,10 @@ export function decide(counts, scores) {
   const enoughKeys = moreKeys === 0, enoughPerAction = needPerAction.every((n) => n === 0);
   const beats = (baseline, margin) => Boolean(scores) && scores.trained - baseline >= margin - 1e-9;   // the small epsilon lets exactly 20 points pass
   const overMajority = beats(scores?.majority, GATE.overMajority), overUntrained = beats(scores?.untrained, GATE.overUntrained);
-  return { passed: enoughKeys && enoughPerAction && overMajority && overUntrained, enoughKeys, enoughPerAction, moreKeys, needPerAction, overMajority, overUntrained };
+  // A model can get every easy none right and guess among the actions, and its total hides that. scores.named is missing on models
+  // measured before 0.3.5, and null where no key is none.
+  const named = scores?.named, overNamed = !named || named.trained - named.majority >= GATE.overMajority - 1e-9;
+  return { passed: enoughKeys && enoughPerAction && overMajority && overUntrained && overNamed, enoughKeys, enoughPerAction, moreKeys, needPerAction, overMajority, overUntrained, overNamed };
 }
 
 // ---- training and measuring ----
@@ -51,18 +54,16 @@ export async function trainAndCheck(list, lib) {
   const early = decide(counts, null);
   if (!early.enoughKeys || !early.enoughPerAction) return { keys, counts, scores: null, gate: early, weights: null };
   const folds = shuffled(lib, keys.length, FOLD_SEED).map((index, n) => ({ index, fold: n % FOLDS }));
-  let trained = 0, majority = 0;
+  let trained = 0, namedRight = 0;
   for (let f = 0; f < FOLDS; f++) {
     const held = folds.filter((x) => x.fold === f).map((x) => keys[x.index]), rest = folds.filter((x) => x.fold !== f).map((x) => keys[x.index]);
     const chooser = chooserWith(lib, TRAIN_SEED);
     await chooser.train(rest.map(rowOf), ACTIONS.length, EPOCHS, TRAIN_SEED);
     const answers = await chooser.answers(held.map((k) => k.features));
-    trained += held.filter((k, i) => answers[i] === placeOf(k)).length;
+    const right = held.filter((k, i) => answers[i] === placeOf(k));
+    trained += right.length;
+    namedRight += right.filter((k) => k.key !== 0).length;
     chooser.dispose();
-    const tally = Array(ACTIONS.length + 1).fill(0);
-    for (const k of rest) tally[placeOf(k)]++;
-    const commonest = tally.indexOf(Math.max(...tally));
-    majority += held.filter((k) => placeOf(k) === commonest).length;
   }
   const blank = chooserWith(lib, lib.UNTRAINED_SEED);
   const guesses = await blank.answers(keys.map((k) => k.features));
@@ -72,7 +73,11 @@ export async function trainAndCheck(list, lib) {
   await final.train(keys.map(rowOf), ACTIONS.length, EPOCHS, TRAIN_SEED);
   const weights = final.getWeights();
   final.dispose();
-  const scores = { trained: trained / keys.length, majority: majority / keys.length, untrained: untrained / keys.length, folds: FOLDS, keys: keys.length };
+  // The commonest key's share of all the keys. Counted fold by fold, as it was before 0.3.5, it came out far below its share when the
+  // actions were nearly even, and guessing could beat it.
+  const most = Math.max(...counts.perAction), acted = keys.length - counts.none;
+  const named = counts.none ? { trained: namedRight / acted, majority: most / acted, keys: acted } : null;
+  const scores = { trained: trained / keys.length, majority: Math.max(most, counts.none) / keys.length, named, untrained: untrained / keys.length, folds: FOLDS, keys: keys.length };
   return { keys, counts, scores, gate: decide(counts, scores), weights };
 }
 

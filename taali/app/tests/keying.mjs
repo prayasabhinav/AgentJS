@@ -56,6 +56,12 @@ check('the scores are of held-out keys: k-fold, 5 folds, and the held-out agreem
 let noisePassed = 0;
 for (let seed = 1; seed <= 6; seed++) if ((await trainAndCheck(noise(60, seed), lib)).gate.passed) noisePassed++;
 check(`training on random keys passes the gate in none of 6 tries (${noisePassed} passed)`, noisePassed === 0);
+// from 0.3.5: the commonest key never counts for less than its share, and nones that are easy to tell do not hide guessed moves
+check('the commonest key counts for its share of the keys', (await trainAndCheck(noise(60, 1).map((x, i) => ({ ...x, key: 1 + (i % 4) })), lib)).scores.majority === 0.25);
+const label = rng(77), hidden = noise(120, 9).map((x, i) => (i % 2 ? { ...x, features: [x.features[0], x.features[1], 0.02, 0], key: 0 } : { ...x, features: [x.features[0], x.features[1], 0.98, 1], key: 1 + Math.floor(label() * 4) }));
+const h = await trainAndCheck(hidden, lib);
+check(`easy nones and guessed moves are refused (${Math.round(h.scores.trained * 100)}% in all, ${Math.round(h.scores.named.trained * 100)}% on the moves)`, !h.gate.overNamed && !h.gate.passed);
+check('a model measured before 0.3.5 keeps its result', decide(keyCounts(set(10, 10, 10, 10), 4), good).passed);
 const again = await trainAndCheck(clear(60, 1), lib);
 check('the same keys give the same weights and scores twice', JSON.stringify(again.weights) === JSON.stringify(clearResult.weights) && JSON.stringify(again.scores) === JSON.stringify(clearResult.scores));
 check('too few keys are not trained at all: the gate fails on the count and says so', await (async () => { const r = await trainAndCheck(clear(20, 2), lib); return !r.gate.passed && r.weights === null && r.scores === null && !r.gate.enoughKeys; })());
