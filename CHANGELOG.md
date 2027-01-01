@@ -1,5 +1,15 @@
 # AgentJS Framework Development Changelog
 
+## 1.4.5 — the package carries taali 0.3.7 (1 January 2027)
+
+- The library is unchanged. The taali bundled in the package moves to 0.3.7 (the entry below).
+
+## taali 0.3.7 — a model file can no longer carry code into what is exported (1 January 2027)
+
+- In a model file made by somebody else, the name of a group, or its number of agents, could be written so that it ran as code in the web page or the `model.js` taali exports. A name now stays a name and a number a number.
+- A change made in the last moment before leaving the page is kept.
+- js-yaml, fetched from cdnjs, is checked against its published fingerprint before it runs.
+
 ## 1.4.4 — the package carries taali 0.3.6 (26 December 2026)
 
 - The library is unchanged. The taali bundled in the package moves to 0.3.6, whose check also asks whether the small model says none where the keys do (the entry below).

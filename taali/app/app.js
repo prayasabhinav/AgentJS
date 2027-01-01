@@ -91,7 +91,9 @@ const KEY = 'taali-models';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
 const write = (all) => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { toast('This browser would not keep the model. Save it as a file instead.'); } };
 let keepTimer;
-function keep() { clearTimeout(keepTimer); keepTimer = setTimeout(() => { doc.at = new Date().toISOString(); if (Object.keys(cfg()).length) write([doc, ...read().filter((d) => d.id !== doc.id)]); }, 400); }
+function keepNow() { clearTimeout(keepTimer); keepTimer = 0; doc.at = new Date().toISOString(); if (Object.keys(cfg()).length) write([doc, ...read().filter((d) => d.id !== doc.id)]); }
+function keep() { clearTimeout(keepTimer); keepTimer = setTimeout(keepNow, 400); }
+addEventListener('pagehide', () => { if (keepTimer) keepNow(); });   // a change made in the last moment before leaving the page is kept too
 
 // ---------- placing blocks: one function, reached by a mouse drop or by a finger's drag ----------
 function kindsFor(element) {
@@ -628,6 +630,8 @@ async function openText(text) {
 }
 
 // ---------- the web page and model.js ----------
+// A group's name may hold anything, a closing script tag included: inside the page's script it is written so that it stays a name.
+const inScript = (code) => code.replace(/<(?=\/script|!--)/gi, '<\\');
 const fetchText = async (url) => (await fetch(url)).text();
 function inlineLibrary(text) {
   let body = text.replace(/^(\/\/.*\n)+/, '').replace(/\/\/# sourceMappingURL=.*$/m, '');
@@ -660,14 +664,14 @@ button:hover{background:#e9e7e2}#status{font-family:Menlo,Consolas,monospace;fon
 ${small ? '<script>\n' + tfText.replace(/<\/script/g, '<\\/script') + '\n</script>\n' : ''}<script type="module">
 ${small ? "await window.tf.setBackend('cpu'); await window.tf.ready();   // the same backend taali ran it on\n" : ''}${lib.replace(/<\/script/g, '<\\/script')}
 
-${generateCode(c, 'page')}
+${inScript(generateCode(c, 'page'))}
 // ---- THE PICTURE AND THE LOOP: not part of the model; they only read it ----
 // WATCHING: drawing the picture and the charts you chose. These two functions are the same ones taali uses.
 const drawPicture = ${drawPicture.toString()};
 const drawLines = ${drawLines.toString()};
 const OPTIONS = { colours: ${JSON.stringify(KIND_COLOURS)}, byOpinion: ${byOpinion}, ink: '#1d1b24', line: '#7b7784', faint: '#c9c6cf' };
 const WATCH = ${JSON.stringify(watch)};
-const NAMES = ${JSON.stringify(names)};
+const NAMES = ${inScript(JSON.stringify(names))};
 const stage = document.getElementById('stage'), ctx = stage.getContext('2d');
 let running = false, busy = false;
 const series = { counts: [], mixed: [], spread: [] };

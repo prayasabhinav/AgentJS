@@ -77,7 +77,7 @@ export function generateCode(config, how = 'module') {
     '// agent in it starts with (0 to 1), the lowest and highest energy (0 to 100), and speed, how fast it can move on an open plane.',
     '// Raise a count for a bigger crowd; make the two ends of opinion or energy the same to start every agent alike.');
   add('const KINDS = [');
-  kinds.forEach((k) => add('  { name: ' + q(k.name) + ', count: ' + k.count + ', opinion: ' + JSON.stringify(k.opinion ?? [0, 1]) + ', energy: ' + JSON.stringify(k.energy ?? [50, 100]) + ', speed: ' + num(moves[k.name]?.speed, 2) + ' },'));
+  kinds.forEach((k) => add('  { name: ' + q(k.name) + ', count: ' + num(k.count, 100) + ', opinion: ' + JSON.stringify(k.opinion ?? [0, 1]) + ', energy: ' + JSON.stringify(k.energy ?? [50, 100]) + ', speed: ' + num(moves[k.name]?.speed, 2) + ' },'));
   add('];');
   if (grid) add('', '// SPACE: a grid of cells, ' + W + ' across and ' + H + ' down. (block: a grid of cells)', '// Each agent stands in one cell. Raise WIDTH or HEIGHT for more room; there must be at least as many cells as agents.', 'const WIDTH = ' + W + ', HEIGHT = ' + H + ';');
   if (plane) add('', '// SPACE: an open plane, ' + W + ' wide and ' + H + ' high. (block: an open plane)', '// Agents can stand anywhere on it and move by any amount. Raise WIDTH or HEIGHT for more room.', 'const WIDTH = ' + W + ', HEIGHT = ' + H + ';');
